@@ -26,8 +26,8 @@
 .armenus-menu-links li { margin: 0; }
 .armenus-menu-links a { display: inline-block; padding: .4em .9em; border: 1px solid currentColor; border-radius: 999px; text-decoration: none; }
 .armenus-menu-links a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
-.armenus-hours { margin: 0 0 1rem; }
-.armenus-hours__row { display: grid; grid-template-columns: minmax(8em, max-content) 1fr; gap: 0 1.5em; padding: .25em 0; }
+.armenus-hours { margin: 0 0 1rem; display: grid; grid-template-columns: max-content 1fr; gap: .5em 1.5em; }
+.armenus-hours__row { display: contents; }
 .armenus-hours__days { font-weight: 700; margin: 0; }
 .armenus-hours__times { margin: 0; }
 .armenus-menu-legend { margin: 0 0 1.5rem; }

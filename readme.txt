@@ -4,7 +4,7 @@ Tags: restaurant, menu, food menu, accessibility, schema
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.1
+Stable tag: 0.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,11 @@ They stay in the database, so reinstalling brings them back. To delete everythin
 == Changelog ==
 
 Newest first. Dates are YYYY-MM-DD.
+
+= 0.4.2 =
+2026-12-19
+* Basic styles: opening hours line up in one column.
+* "Tested up to" only in readme.txt (Plugin Check).
 
 = 0.4.1 =
 2026-12-19

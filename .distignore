@@ -16,3 +16,6 @@ composer.lock
 vendor
 node_modules
 *.zip
+tools
+dist
+.wordpress-org
