@@ -30,3 +30,6 @@
 .armenus-hours__row { display: grid; grid-template-columns: minmax(8em, max-content) 1fr; gap: 0 1.5em; padding: .25em 0; }
 .armenus-hours__days { font-weight: 700; margin: 0; }
 .armenus-hours__times { margin: 0; }
+.armenus-menu-legend { margin: 0 0 1.5rem; }
+.armenus-menu__desc, .armenus-menu__section-note, .armenus-menu__intro, .armenus-menu__footer { text-wrap: pretty; }
+.armenus-menu__title, .armenus-menu__section-title { text-wrap: balance; }
