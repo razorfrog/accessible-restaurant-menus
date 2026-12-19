@@ -85,6 +85,7 @@ Newest first. Dates are YYYY-MM-DD.
 = 0.4.2 =
 2026-12-19
 * Basic styles: opening hours line up in one column.
+* Menu editors who open the Dashboard (a bookmark, the admin bar) go to Menus instead.
 * "Tested up to" only in readme.txt (Plugin Check).
 
 = 0.4.1 =

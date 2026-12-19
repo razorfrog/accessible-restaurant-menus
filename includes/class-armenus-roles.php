@@ -24,6 +24,15 @@ class ARMenus_Roles {
 		add_action( 'admin_init', array( __CLASS__, 'maybe_install' ) );
 		add_action( 'admin_menu', array( __CLASS__, 'trim_menu' ), 999 );
 		add_filter( 'login_redirect', array( __CLASS__, 'login_redirect' ), 10, 3 );
+		add_action( 'load-index.php', array( __CLASS__, 'skip_dashboard' ) );
+	}
+
+	/** The Dashboard isn't in a Menu editor's sidebar; a bookmark or the admin bar's link goes to Menus. */
+	public static function skip_dashboard() {
+		if ( self::is_menu_editor() && ARMenus_Settings::get()['staff_view'] ) {
+			wp_safe_redirect( admin_url( 'edit.php?post_type=armenus_menu' ) );
+			exit;
+		}
 	}
 
 	/** Every menu capability, for the post type registered with capability_type armenus_menu/armenus_menus. */
