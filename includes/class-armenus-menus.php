@@ -1,0 +1,372 @@
+<?php
+/**
+ * Menus: a "Menu" post type. Each menu is one post whose edit screen is a table of sections and dishes
+ * (name, description, price, dietary tags, Hide). It's stored as JSON in one meta field that WordPress
+ * keeps in revisions, so staff can undo a change from the Revisions screen.
+ *
+ * [armenus_menu menu="dinner"]        one menu (slug or ID): sections as headings, dishes as a list
+ * [armenus_menu_links]                links to every menu that has a page, the current one marked
+ * [armenus_menu_legend]               what the dietary letters mean
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class ARMenus_Menus {
+
+	const CPT  = 'armenus_menu';
+	const META = 'armenus_data';
+	const PAGE = 'armenus_page';
+
+	/** Menus printed on this page, for the JSON-LD in the footer. */
+	private static $printed = array();
+
+	public static function init() {
+		add_action( 'init', array( __CLASS__, 'register' ) );
+		add_action( 'add_meta_boxes_' . self::CPT, array( __CLASS__, 'meta_boxes' ) );
+		add_action( 'save_post_' . self::CPT, array( __CLASS__, 'save' ), 10, 2 );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'admin_assets' ) );
+		add_shortcode( 'armenus_menu', array( __CLASS__, 'sc_menu' ) );
+		add_shortcode( 'armenus_menu_links', array( __CLASS__, 'sc_links' ) );
+		add_shortcode( 'armenus_menu_legend', array( __CLASS__, 'sc_legend' ) );
+		add_action( 'wp_footer', array( __CLASS__, 'schema' ) );
+	}
+
+	/** Dietary tags: key => array( short label shown, full name read out ). Filter to change per site. */
+	public static function tags() {
+		return apply_filters(
+			'armenus_dietary_tags',
+			array(
+				'v'  => array( 'V', __( 'Vegetarian', 'accessible-restaurant-menus' ) ),
+				'vg' => array( 'VG', __( 'Vegan', 'accessible-restaurant-menus' ) ),
+				'gf' => array( 'GF', __( 'Gluten free', 'accessible-restaurant-menus' ) ),
+				'n'  => array( 'N', __( 'Contains nuts', 'accessible-restaurant-menus' ) ),
+				'na' => array( 'NA', __( 'Non-alcoholic', 'accessible-restaurant-menus' ) ),
+			)
+		);
+	}
+
+	public static function register() {
+		register_post_type(
+			self::CPT,
+			array(
+				'labels'        => array(
+					'name'          => __( 'Menus', 'accessible-restaurant-menus' ),
+					'singular_name' => __( 'Menu', 'accessible-restaurant-menus' ),
+					'add_new_item'  => __( 'Add menu', 'accessible-restaurant-menus' ),
+					'edit_item'     => __( 'Edit menu', 'accessible-restaurant-menus' ),
+					'all_items'     => __( 'All menus', 'accessible-restaurant-menus' ),
+					'search_items'  => __( 'Search menus', 'accessible-restaurant-menus' ),
+					'not_found'     => __( 'No menus found.', 'accessible-restaurant-menus' ),
+				),
+				'public'        => false,
+				'show_ui'       => true,
+				'show_in_rest'  => false, // the classic edit screen: one plain form
+				'menu_icon'     => 'dashicons-food',
+				'menu_position' => 21,
+				'supports'      => array( 'title', 'revisions', 'page-attributes' ),
+				'map_meta_cap'  => true,
+				// Its own capabilities, so the "Menu editor" role can edit menus without editing pages (see ARMenus_Roles).
+				'capability_type' => array( 'armenus_menu', 'armenus_menus' ),
+			)
+		);
+		register_post_meta(
+			self::CPT,
+			self::META,
+			array(
+				'type'              => 'string',
+				'single'            => true,
+				'revisions_enabled' => true,
+				'auth_callback'     => function () {
+					return current_user_can( 'edit_armenus_menus' );
+				},
+			)
+		);
+		register_post_meta(
+			self::CPT,
+			self::PAGE,
+			array(
+				'type'              => 'integer',
+				'single'            => true,
+				'revisions_enabled' => true,
+				'auth_callback'     => function () {
+					return current_user_can( 'edit_armenus_menus' );
+				},
+			)
+		);
+	}
+
+	/** The stored menu, always in the full shape. */
+	public static function data( $post_id ) {
+		$raw  = get_post_meta( $post_id, self::META, true );
+		$data = $raw ? json_decode( $raw, true ) : array();
+		$data = is_array( $data ) ? $data : array();
+		$data = wp_parse_args( $data, array( 'intro' => '', 'footer' => '', 'sections' => array() ) );
+		return $data;
+	}
+
+	/* ------------------------------------------------------------------ edit screen */
+
+	public static function meta_boxes() {
+		add_meta_box( 'armenus-editor', __( 'Sections and dishes', 'accessible-restaurant-menus' ), array( __CLASS__, 'editor_box' ), self::CPT, 'normal', 'high' );
+		add_meta_box( 'armenus-page', __( 'Menu page', 'accessible-restaurant-menus' ), array( __CLASS__, 'page_box' ), self::CPT, 'side' );
+	}
+
+	public static function editor_box( $post ) {
+		wp_nonce_field( 'armenus_save', 'armenus_nonce' );
+		$tags = array();
+		foreach ( self::tags() as $key => $t ) {
+			$tags[] = array( 'key' => $key, 'short' => $t[0], 'name' => $t[1] );
+		}
+		?>
+		<p class="description"><?php esc_html_e( 'Long menus start with their sections closed: click Open under a section (or use Jump to) to see its items. Drag the ☰ handles to reorder. "Hide" keeps a dish or section here but takes it off the website (for something sold out or seasonal). Save with the Update button at the bottom of the screen; Revisions lists earlier versions you can go back to.', 'accessible-restaurant-menus' ); ?></p>
+		<textarea id="armenus-data" name="armenus_data" hidden><?php echo esc_textarea( wp_json_encode( self::data( $post->ID ) ) ); ?></textarea>
+		<?php
+		$page = (int) get_post_meta( $post->ID, self::PAGE, true );
+		$view = ( $page && 'publish' === get_post_status( $page ) && 'publish' === $post->post_status ) ? get_permalink( $page ) : '';
+		?>
+		<div id="armenus-app" data-post="<?php echo esc_attr( $post->ID ); ?>" data-view="<?php echo esc_url( $view ); ?>" data-tags="<?php echo esc_attr( wp_json_encode( $tags ) ); ?>"></div>
+		<noscript><p><?php esc_html_e( 'The menu editor needs JavaScript.', 'accessible-restaurant-menus' ); ?></p></noscript>
+		<?php
+	}
+
+	public static function page_box( $post ) {
+		$page = (int) get_post_meta( $post->ID, self::PAGE, true );
+		echo '<p><label for="armenus-page">' . esc_html__( 'The page that shows this menu. Used for the links between menus and for search engines.', 'accessible-restaurant-menus' ) . '</label></p>';
+		wp_dropdown_pages(
+			array(
+				'name'              => 'armenus_page',
+				'id'                => 'armenus-page',
+				'selected'          => $page, // phpcs:ignore WordPress.Security.EscapeOutput -- wp_dropdown_pages escapes.
+				'show_option_none'  => esc_html__( '— None —', 'accessible-restaurant-menus' ),
+				'option_none_value' => 0,
+			)
+		);
+		$code = '[armenus_menu menu="' . $post->post_name . '"]';
+		echo '<p>' . esc_html__( 'Shortcode for the page (or use the "Restaurant menu" element in WPBakery):', 'accessible-restaurant-menus' ) . '<br><code>' . esc_html( $code ) . '</code></p>';
+	}
+
+	public static function save( $post_id, $post ) {
+		if ( ! isset( $_POST['armenus_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['armenus_nonce'] ), 'armenus_save' ) ) {
+			return;
+		}
+		if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+		if ( isset( $_POST['armenus_data'] ) ) {
+			$in = json_decode( wp_unslash( $_POST['armenus_data'] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- decoded, then every field sanitized below.
+			if ( is_array( $in ) ) {
+				update_post_meta( $post_id, self::META, wp_slash( wp_json_encode( self::sanitize( $in ) ) ) );
+			}
+		}
+		if ( isset( $_POST['armenus_page'] ) ) {
+			update_post_meta( $post_id, self::PAGE, absint( $_POST['armenus_page'] ) );
+		}
+	}
+
+	private static function sanitize( $in ) {
+		$tags = array_keys( self::tags() );
+		$text = function ( $v ) {
+			return is_string( $v ) ? sanitize_textarea_field( $v ) : '';
+		};
+		$out = array(
+			'intro'    => $text( isset( $in['intro'] ) ? $in['intro'] : '' ),
+			'footer'   => $text( isset( $in['footer'] ) ? $in['footer'] : '' ),
+			'sections' => array(),
+		);
+		foreach ( isset( $in['sections'] ) && is_array( $in['sections'] ) ? $in['sections'] : array() as $s ) {
+			$section = array(
+				'title'  => sanitize_text_field( isset( $s['title'] ) ? $s['title'] : '' ),
+				'note'   => $text( isset( $s['note'] ) ? $s['note'] : '' ),
+				'hidden' => ! empty( $s['hidden'] ),
+				'sub'    => ! empty( $s['sub'] ),
+				'items'  => array(),
+			);
+			foreach ( isset( $s['items'] ) && is_array( $s['items'] ) ? $s['items'] : array() as $i ) {
+				$item = array(
+					'name'   => sanitize_text_field( isset( $i['name'] ) ? $i['name'] : '' ),
+					'desc'   => $text( isset( $i['desc'] ) ? $i['desc'] : '' ),
+					'price'  => sanitize_text_field( isset( $i['price'] ) ? $i['price'] : '' ),
+					'tags'   => array_values( array_intersect( $tags, isset( $i['tags'] ) && is_array( $i['tags'] ) ? $i['tags'] : array() ) ),
+					'hidden' => ! empty( $i['hidden'] ),
+				);
+				if ( '' !== $item['name'] || '' !== $item['desc'] ) {
+					$section['items'][] = $item;
+				}
+			}
+			if ( '' !== $section['title'] || $section['items'] ) {
+				$out['sections'][] = $section;
+			}
+		}
+		return $out;
+	}
+
+	public static function admin_assets( $hook ) {
+		$screen = get_current_screen();
+		if ( ! $screen || self::CPT !== $screen->post_type || ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
+			return;
+		}
+		wp_enqueue_style( 'armenus-admin', ARMENUS_URL . 'assets/admin.css', array(), ARMENUS_VERSION );
+		wp_enqueue_script( 'armenus-admin', ARMENUS_URL . 'assets/admin.js', array( 'jquery-ui-sortable' ), ARMENUS_VERSION, true );
+	}
+
+	/* ------------------------------------------------------------------ output */
+
+	private static function find( $menu ) {
+		if ( is_numeric( $menu ) ) {
+			$post = get_post( (int) $menu );
+		} else {
+			$posts = get_posts( array( 'post_type' => self::CPT, 'name' => sanitize_title( $menu ), 'numberposts' => 1 ) );
+			$post  = $posts ? $posts[0] : null;
+		}
+		return ( $post && self::CPT === $post->post_type && 'publish' === $post->post_status ) ? $post : null;
+	}
+
+	/** Paragraphs from plain text: blank lines split paragraphs, single line breaks stay. */
+	private static function paras( $text, $class ) {
+		$text = trim( (string) $text );
+		if ( '' === $text ) {
+			return '';
+		}
+		$html = '';
+		foreach ( preg_split( "/\n\s*\n/", $text ) as $p ) {
+			$html .= '<p class="' . esc_attr( $class ) . '">' . nl2br( esc_html( trim( $p ) ) ) . '</p>';
+		}
+		return $html;
+	}
+
+	public static function sc_menu( $atts ) {
+		$atts = shortcode_atts( array( 'menu' => '', 'heading' => '2', 'title' => 'no' ), $atts, 'armenus_menu' );
+		$post = self::find( $atts['menu'] );
+		if ( ! $post ) {
+			return current_user_can( 'edit_pages' ) ? '<p><em>' . esc_html__( 'Menu not found.', 'accessible-restaurant-menus' ) . '</em></p>' : '';
+		}
+		$data  = self::data( $post->ID );
+		$tags  = self::tags();
+		$h     = max( 2, min( 5, (int) $atts['heading'] ) );
+		$hi    = 'h' . $h;
+		$slug  = sanitize_html_class( $post->post_name );
+		self::$printed[ $post->ID ] = $data;
+
+		$html = '<div class="armenus-menu armenus-menu--' . esc_attr( $slug ) . '">';
+		if ( 'yes' === $atts['title'] ) {
+			$html .= '<' . $hi . ' class="armenus-menu__title">' . esc_html( get_the_title( $post ) ) . '</' . $hi . '>';
+			$hi    = 'h' . min( 6, $h + 1 );
+		}
+		$html .= self::paras( $data['intro'], 'armenus-menu__intro' );
+		foreach ( $data['sections'] as $n => $s ) {
+			if ( ! empty( $s['hidden'] ) ) {
+				continue;
+			}
+			$items = array_filter(
+				$s['items'],
+				function ( $i ) {
+					return empty( $i['hidden'] );
+				}
+			);
+			// A subsection (e.g. "Bubbles" under "Wine List") gets a heading one level down.
+			$sub   = ! empty( $s['sub'] );
+			$sh    = $sub ? 'h' . min( 6, (int) substr( $hi, 1 ) + 1 ) : $hi;
+			$id    = 'menu-' . $slug . '-' . ( sanitize_title( $s['title'] ) ? sanitize_title( $s['title'] ) : $n );
+			$html .= '<section class="armenus-menu__section' . ( $sub ? ' armenus-menu__section--sub' : '' ) . '" aria-labelledby="' . esc_attr( $id ) . '">';
+			$html .= '<' . $sh . ' class="armenus-menu__section-title" id="' . esc_attr( $id ) . '">' . esc_html( $s['title'] ) . '</' . $sh . '>';
+			$html .= self::paras( $s['note'], 'armenus-menu__section-note' );
+			if ( $items ) {
+				$html .= '<ul class="armenus-menu__items">';
+				foreach ( $items as $i ) {
+					$html .= '<li class="armenus-menu__item">';
+					// Name, then the dietary tags beside it, then the price: one line where it fits.
+					$html .= '<div class="armenus-menu__item-head"><span class="armenus-menu__name">' . esc_html( $i['name'] ) . '</span>';
+					if ( $i['tags'] ) {
+						$html .= '<ul class="armenus-menu__tags">';
+						foreach ( $i['tags'] as $t ) {
+							if ( isset( $tags[ $t ] ) ) {
+								$html .= '<li class="armenus-menu__tag armenus-menu__tag--' . esc_attr( $t ) . '"><span aria-hidden="true">' . esc_html( $tags[ $t ][0] ) . '</span><span class="screen-reader-text">' . esc_html( $tags[ $t ][1] ) . '</span></li>';
+							}
+						}
+						$html .= '</ul>';
+					}
+					if ( '' !== $i['price'] ) {
+						$html .= ' <span class="armenus-menu__price"><span class="screen-reader-text">' . esc_html__( 'Price:', 'accessible-restaurant-menus' ) . ' </span>' . esc_html( $i['price'] ) . '</span>';
+					}
+					$html .= '</div>';
+					$html .= self::paras( $i['desc'], 'armenus-menu__desc' );
+					$html .= '</li>';
+				}
+				$html .= '</ul>';
+			}
+			$html .= '</section>';
+		}
+		$html .= self::paras( $data['footer'], 'armenus-menu__footer' );
+		$html .= '</div>';
+		return $html;
+	}
+
+	public static function sc_links( $atts ) {
+		$atts  = shortcode_atts( array( 'label' => __( 'Menus', 'accessible-restaurant-menus' ) ), $atts, 'armenus_menu_links' );
+		$menus = get_posts( array( 'post_type' => self::CPT, 'numberposts' => -1, 'orderby' => array( 'menu_order' => 'ASC', 'title' => 'ASC' ) ) );
+		$here  = get_queried_object_id();
+		$items = '';
+		foreach ( $menus as $m ) {
+			$page = (int) get_post_meta( $m->ID, self::PAGE, true );
+			if ( ! $page || 'publish' !== get_post_status( $page ) ) {
+				continue;
+			}
+			$current = $page === $here ? ' aria-current="page"' : '';
+			$items  .= '<li class="armenus-menu-links__item"><a href="' . esc_url( get_permalink( $page ) ) . '"' . $current . '>' . esc_html( get_the_title( $m ) ) . '</a></li>';
+		}
+		return $items ? '<nav class="armenus-menu-links" aria-label="' . esc_attr( $atts['label'] ) . '"><ul>' . $items . '</ul></nav>' : '';
+	}
+
+	public static function sc_legend() {
+		$html = '<ul class="armenus-menu-legend">';
+		foreach ( self::tags() as $key => $t ) {
+			$html .= '<li class="armenus-menu-legend__item"><span class="armenus-menu__tag armenus-menu__tag--' . esc_attr( $key ) . '" aria-hidden="true">' . esc_html( $t[0] ) . '</span> ' . esc_html( $t[1] ) . '</li>';
+		}
+		return $html . '</ul>';
+	}
+
+	/** schema.org Menu for each menu printed on the page. */
+	public static function schema() {
+		if ( ! self::$printed ) {
+			return;
+		}
+		$graph = array();
+		foreach ( self::$printed as $post_id => $data ) {
+			$page = (int) get_post_meta( $post_id, self::PAGE, true );
+			$menu = array(
+				'@type' => 'Menu',
+				'name'  => get_the_title( $post_id ),
+				'url'   => $page ? get_permalink( $page ) : get_permalink(),
+			);
+			foreach ( $data['sections'] as $s ) {
+				if ( ! empty( $s['hidden'] ) ) {
+					continue;
+				}
+				$section = array( '@type' => 'MenuSection', 'name' => $s['title'], 'hasMenuItem' => array() );
+				foreach ( $s['items'] as $i ) {
+					if ( ! empty( $i['hidden'] ) ) {
+						continue;
+					}
+					$item = array( '@type' => 'MenuItem', 'name' => $i['name'] );
+					if ( '' !== $i['desc'] ) {
+						$item['description'] = $i['desc'];
+					}
+					$diet = array(
+						'v'  => 'https://schema.org/VegetarianDiet',
+						'vg' => 'https://schema.org/VeganDiet',
+						'gf' => 'https://schema.org/GlutenFreeDiet',
+					);
+					$suitable = array_values( array_intersect_key( $diet, array_flip( $i['tags'] ) ) );
+					if ( $suitable ) {
+						$item['suitableForDiet'] = $suitable;
+					}
+					$section['hasMenuItem'][] = $item;
+				}
+				$menu['hasMenuSection'][] = $section;
+			}
+			$graph[] = $menu;
+		}
+		$json = array( '@context' => 'https://schema.org', '@graph' => $graph );
+		echo '<script type="application/ld+json">' . wp_json_encode( $json, JSON_UNESCAPED_UNICODE ) . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- JSON encoded.
+	}
+}

@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# deploy: Razorfrog's tool for testing a build on a dev site before a wordpress.org release. It uploads this
+# plugin to a site on our servers as the site's own user (rsync over SSH; never deletes files there).
+#   ./deploy <site>                    dry run (what would change)
+#   ./deploy <site> --go               upload
+#   ./deploy <site> --check-server     compare the server's copy with the last commit
+# The server comes from razorfrog/gridpane's rf-wp (--where); set IP=<server ip> to skip that. Activate the
+# plugin once by hand (rf-wp <site> plugin activate accessible-restaurant-menus).
+set -euo pipefail
+cd "$(dirname "$0")"
+die() { echo "deploy: $*" >&2; exit 1; }
+SITE=${1:-}; [ -n "$SITE" ] || die "which site? ./deploy <site> [--go|--check-server]"
+if [ -z "${IP:-}" ]; then
+  RFWP=$(command -v rf-wp || echo "$HOME/Developer/razorfrog/gridpane/rf-wp")
+  [ -x "$RFWP" ] || die "set IP=<server ip> (rf-wp not found)"
+  IP=$("$RFWP" "$SITE" --where 2>/dev/null | sed -n 's/.* ip=\([0-9.]*\).*/\1/p')
+  [ -n "$IP" ] || die "couldn't find $SITE's server; set IP=<server ip>"
+fi
+DEST=/var/www/$SITE/htdocs/wp-content/plugins/accessible-restaurant-menus
+ssh "root@$IP" "test -f /var/www/$SITE/htdocs/wp-load.php" || die "$SITE isn't a WordPress site on $IP"
+
+if [ "${2:-}" = --check-server ]; then
+  t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+  mkdir "$t/head" "$t/server"
+  git archive HEAD | tar -x -C "$t/head"
+  (cd "$t/head" && rm -rf $(sed 's|/$||' "$OLDPWD/.deployignore") 2>/dev/null || true)
+  rsync -rlt --exclude-from=.deployignore "root@$IP:$DEST/" "$t/server/" 2>/dev/null || true
+  if diff -rq "$t/head" "$t/server" | sed "s|$t/||g"; [ "${PIPESTATUS[0]}" = 0 ]; then echo "server matches HEAD"; else echo "deploy: the server differs from HEAD (above). Bring those changes into git first." >&2; exit 1; fi
+  exit 0
+fi
+
+[ -z "$(git status --porcelain)" ] || die "uncommitted changes: commit first, so the server always matches a commit."
+for f in $(git ls-files '*.php'); do php -l "$f" >/dev/null || die "PHP syntax error in $f"; done
+
+if [ "${2:-}" = --go ]; then
+  ssh "root@$IP" "mkdir -p $DEST"
+  rsync -rlt --checksum --itemize-changes --exclude-from=.deployignore ./ "root@$IP:$DEST/"
+  ssh "root@$IP" "chown -R --reference=/var/www/$SITE/htdocs $DEST"
+  echo "deployed $(git rev-parse --short HEAD) to $SITE"
+else
+  rsync -rlt --checksum --itemize-changes --dry-run --exclude-from=.deployignore ./ "root@$IP:$DEST/" 2>/dev/null || echo "(not on the server yet)"
+  echo "(dry run: ./deploy $SITE --go to upload)"
+fi

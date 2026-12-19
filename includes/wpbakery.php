@@ -1,0 +1,109 @@
+<?php
+/**
+ * WPBakery elements for the shortcodes, so staff can place a menu, the menu links, the hours or a
+ * restaurant link from the builder without typing a shortcode.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+add_action( 'vc_before_init', 'armenus_wpbakery_elements' );
+function armenus_wpbakery_elements() {
+	if ( ! function_exists( 'vc_map' ) ) {
+		return;
+	}
+	$menus = array( __( '— Pick a menu —', 'accessible-restaurant-menus' ) => '' );
+	foreach ( get_posts( array( 'post_type' => ARMenus_Menus::CPT, 'numberposts' => -1, 'orderby' => 'menu_order title', 'order' => 'ASC' ) ) as $m ) {
+		$menus[ $m->post_title ] = $m->post_name;
+	}
+	$links = array();
+	foreach ( ARMenus_Details::link_types() as $type => $label ) {
+		$links[ $label ] = $type;
+	}
+	$cat = __( 'Restaurant', 'accessible-restaurant-menus' );
+
+	vc_map(
+		array(
+			'name'        => __( 'Restaurant menu', 'accessible-restaurant-menus' ),
+			'description' => __( 'A menu from Menus, as text', 'accessible-restaurant-menus' ),
+			'base'        => 'armenus_menu',
+			'icon'        => 'dashicons dashicons-food',
+			'category'    => $cat,
+			'params'      => array(
+				array( 'type' => 'dropdown', 'heading' => __( 'Menu', 'accessible-restaurant-menus' ), 'param_name' => 'menu', 'value' => $menus, 'admin_label' => true ),
+				array( 'type' => 'dropdown', 'heading' => __( 'Show the menu name as a heading', 'accessible-restaurant-menus' ), 'param_name' => 'title', 'value' => array( __( 'No', 'accessible-restaurant-menus' ) => 'no', __( 'Yes', 'accessible-restaurant-menus' ) => 'yes' ) ),
+				array( 'type' => 'dropdown', 'heading' => __( 'Heading level of the sections', 'accessible-restaurant-menus' ), 'param_name' => 'heading', 'value' => array( 'H2' => '2', 'H3' => '3', 'H4' => '4' ), 'description' => __( 'H2 when the page title is the only heading above the menu.', 'accessible-restaurant-menus' ) ),
+			),
+		)
+	);
+	vc_map(
+		array(
+			'name'                    => __( 'Menu links', 'accessible-restaurant-menus' ),
+			'description'             => __( 'Links to every menu page', 'accessible-restaurant-menus' ),
+			'base'                    => 'armenus_menu_links',
+			'icon'                    => 'dashicons dashicons-list-view',
+			'category'                => $cat,
+			'show_settings_on_create' => false,
+			'params'                  => array(),
+		)
+	);
+	vc_map(
+		array(
+			'name'                    => __( 'Dietary legend', 'accessible-restaurant-menus' ),
+			'base'                    => 'armenus_menu_legend',
+			'icon'                    => 'dashicons dashicons-info-outline',
+			'category'                => $cat,
+			'show_settings_on_create' => false,
+			'params'                  => array(),
+		)
+	);
+	vc_map(
+		array(
+			'name'        => __( 'Opening hours', 'accessible-restaurant-menus' ),
+			'description' => __( 'From Menus › Hours & details', 'accessible-restaurant-menus' ),
+			'base'        => 'armenus_hours',
+			'icon'        => 'dashicons dashicons-clock',
+			'category'    => $cat,
+			'params'      => array(
+				array( 'type' => 'dropdown', 'heading' => __( 'Show the note under the hours', 'accessible-restaurant-menus' ), 'param_name' => 'note', 'value' => array( __( 'Yes', 'accessible-restaurant-menus' ) => 'yes', __( 'No', 'accessible-restaurant-menus' ) => 'no' ) ),
+			),
+		)
+	);
+	vc_map(
+		array(
+			'name'        => __( 'Restaurant link', 'accessible-restaurant-menus' ),
+			'description' => __( 'Reservations, ordering and other links from Menus › Hours & details', 'accessible-restaurant-menus' ),
+			'base'        => 'armenus_link',
+			'icon'        => 'dashicons dashicons-admin-links',
+			'category'    => $cat,
+			'params'      => array(
+				array( 'type' => 'dropdown', 'heading' => __( 'Link', 'accessible-restaurant-menus' ), 'param_name' => 'type', 'value' => $links, 'admin_label' => true ),
+				array( 'type' => 'textfield', 'heading' => __( 'Text', 'accessible-restaurant-menus' ), 'param_name' => 'text', 'admin_label' => true ),
+				array( 'type' => 'textfield', 'heading' => __( 'CSS class', 'accessible-restaurant-menus' ), 'param_name' => 'class', 'description' => __( 'theme-button makes it a button.', 'accessible-restaurant-menus' ) ),
+			),
+		)
+	);
+	vc_map(
+		array(
+			'name'        => __( 'Restaurant detail', 'accessible-restaurant-menus' ),
+			'description' => __( 'Address, phone or email from Menus › Hours & details', 'accessible-restaurant-menus' ),
+			'base'        => 'armenus_info',
+			'icon'        => 'dashicons dashicons-location',
+			'category'    => $cat,
+			'params'      => array(
+				array(
+					'type'        => 'dropdown',
+					'heading'     => __( 'Detail', 'accessible-restaurant-menus' ),
+					'param_name'  => 'field',
+					'admin_label' => true,
+					'value'       => array(
+						__( 'Address, one line', 'accessible-restaurant-menus' ) => 'address',
+						__( 'Address, two lines', 'accessible-restaurant-menus' ) => 'address_lines',
+						__( 'Phone', 'accessible-restaurant-menus' ) => 'phone',
+						__( 'Email', 'accessible-restaurant-menus' ) => 'email',
+						__( 'Name', 'accessible-restaurant-menus' ) => 'name',
+					),
+				),
+			),
+		)
+	);
+}

@@ -1,0 +1,54 @@
+# Accessible Restaurant Menus
+
+A WordPress plugin for restaurant menus that staff can keep up to date, printed as plain, accessible HTML.
+No online ordering, no reservations, no built-in styling: your theme decides how the menu looks.
+
+By [Razorfrog Web Design](https://razorfrog.com/). Not yet on wordpress.org.
+
+## What it adds
+
+- **Menus** (admin menu, post type `armenus_menu`). One post per menu (Lunch, Dinner, Drinks...). The
+  edit screen is a form of sections and items: name, description, price (optional), dietary tags and
+  **Hide** (for something sold out or seasonal). A section can be a subsection of the one above (e.g.
+  Bubbles under Wine List): its heading goes one level down. Drag to reorder. The menu is stored as JSON
+  in the `armenus_data` meta field, which WordPress keeps in revisions (6.4+), so the Revisions box
+  can undo a change. **Menu page** (side box) links each menu to the page that shows it.
+  On long menus (over 15 items) sections start folded, each showing its item count; a "Jump to" row
+  opens one, and the Update button and a View menu link stay at the bottom of the screen. On phones the
+  editor comes before the side boxes. Leaving with unsaved changes asks first.
+- **Menus › Hours & details**: name, address, phone (as shown and as digits), email, hours rows, a note
+  under the hours, cuisine and price range, and outside links (reservations, ordering, gift cards,
+  private events, catering, careers, map, Instagram, Facebook).
+- **Menu editor role** for restaurant staff: wp-admin shows them only Menus (with Hours & details) and
+  their profile, and they land on the menu list when they log in. They can't delete a whole menu or
+  edit pages. Administrators and Editors can do everything Menu editors can. Menus use their own
+  capabilities (`edit_armenus_menus`...) and the details page `manage_armenus_details`, added to the
+  roles on the first admin page load after an update.
+- **Search results**: menus printed on a page go out as schema.org `Menu` JSON-LD. With Rank Math's
+  local business type set to a Restaurant (or another local business), its schema also takes the hours,
+  cuisine, price range, phone, the `/menus/` page, the reservations link and the social links.
+
+## Shortcodes (each also a WPBakery element under "Restaurant")
+
+| Shortcode | Output |
+|---|---|
+| `[armenus_menu menu="dinner" heading="2" title="no"]` | The menu: each section a `<section>` with an `h2` (or `heading`), items in a `<ul>`, the price with a hidden "Price:", dietary tags as short letters plus the full name for screen readers. Hidden items and sections are left out. |
+| `[armenus_menu_links]` | `<nav aria-label="Menus">` linking every menu that has a page, `aria-current="page"` on this one. |
+| `[armenus_menu_legend]` | What the dietary letters mean. |
+| `[armenus_hours note="yes"]` | Hours as a `<dl>`, then the note. |
+| `[armenus_link type="reserve" text="Reserve" class="theme-button"]` | A link from Hours & details. Outside links open in a new tab and say so to screen readers. Prints nothing when the link is empty. |
+| `[armenus_info field="address"]` | `name`, `address`, `address_lines` (opens the Map link), `phone` (tap to call), `email`. `link="no"` for plain text. |
+
+Dietary tags default to V, VG, GF, N (contains nuts), NA (non-alcoholic); change them with the
+`armenus_dietary_tags` filter. Front-end classes start with `armenus-` (BEM: `armenus-menu__item`,
+`armenus-menu__price`...) for your theme to style.
+
+## Development
+
+`./deploy <site> [--go|--check-server]` is Razorfrog's tool for trying a build on one of our dev sites
+(it needs our servers). Bump `Version` in the plugin header and `ARMENUS_VERSION` together; admin assets
+load with it, so caches pick up changes.
+
+## License
+
+GPL-2.0-or-later.

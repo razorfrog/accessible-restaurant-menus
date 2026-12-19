@@ -1,0 +1,62 @@
+/* Menu editor (Menus › Edit menu). */
+#armenus-app { max-width: 60rem; }
+#armenus-app .armenus-field { margin: 0 0 .75rem; }
+#armenus-app .armenus-field label { display: block; font-weight: 600; margin-bottom: .2rem; }
+#armenus-app .armenus-field input[type="text"], #armenus-app .armenus-field textarea { width: 100%; }
+#armenus-app .armenus-sections, #armenus-app .armenus-items { list-style: none; margin: 0; padding: 0; }
+#armenus-app .armenus-section { background: #f6f7f7; border: 1px solid #c3c4c7; border-radius: 4px; padding: 1rem; margin: 0 0 1rem; }
+#armenus-app .armenus-section-head { display: flex; gap: .75rem; align-items: flex-end; }
+#armenus-app .armenus-section-head .armenus-field { flex: 1; margin: 0; }
+#armenus-app .armenus-section-head .armenus-title { font-size: 1.15em; font-weight: 600; }
+#armenus-app .armenus-item { display: flex; gap: .5rem; background: #fff; border: 1px solid #dcdcde; border-radius: 4px; padding: .6rem; margin: 0 0 .5rem; }
+#armenus-app .armenus-item-main { flex: 1; min-width: 0; }
+#armenus-app .armenus-item .armenus-field { margin-bottom: .4rem; }
+#armenus-app .armenus-row { display: flex; gap: .75rem; align-items: flex-end; flex-wrap: wrap; }
+#armenus-app .armenus-row > .armenus-field:first-child { flex: 1; }
+#armenus-app .armenus-row--meta { align-items: center; }
+#armenus-app .armenus-tags { display: inline-flex; gap: .6rem; flex-wrap: wrap; }
+#armenus-app .armenus-check { display: inline-flex; gap: .2rem; align-items: center; }
+#armenus-app .armenus-check label { font-weight: normal; }
+#armenus-app .armenus-remove { color: #b32d2e; margin-left: auto; }
+#armenus-app .armenus-handle { cursor: grab; font-size: 1.2em; color: #646970; padding: .2rem .3rem; user-select: none; }
+#armenus-app .is-hidden > .armenus-item-main, #armenus-app .armenus-section.is-hidden > :not(.armenus-section-head) { opacity: .5; }
+#armenus-app .armenus-item.is-hidden { background: repeating-linear-gradient(-45deg, #fff, #fff 8px, #f6f7f7 8px, #f6f7f7 16px); }
+#armenus-app .ui-sortable-placeholder { visibility: visible !important; border: 2px dashed #2271b1; background: #f0f6fc; }
+#armenus-app .armenus-section.is-sub { margin-left: 2.5rem; }
+
+/* 0.2.0: folding sections, jump links, save bar, editor first on phones. */
+#armenus-app .armenus-section-head { flex-wrap: wrap; }
+#armenus-app .armenus-toggle { display: inline-flex; align-items: center; gap: .4rem; align-self: center; color: #2271b1; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; order: 10; flex-basis: 100%; padding: .3rem 0 0 1.8rem; }
+#armenus-app .armenus-toggle:hover .armenus-summary { text-decoration: underline; }
+#armenus-app .armenus-toggle-icon::before { content: "▾"; display: inline-block; transition: transform .15s; }
+#armenus-app .is-closed .armenus-toggle-icon::before { transform: rotate(-90deg); }
+#armenus-app .armenus-section.is-closed > .armenus-section-body { display: none; }
+#armenus-app .armenus-section.is-closed { padding-bottom: .6rem; }
+#armenus-app .armenus-section-body { margin-top: .75rem; }
+#armenus-app .armenus-jump { display: flex; flex-wrap: wrap; gap: .4rem .75rem; align-items: baseline; padding: .6rem .75rem; margin: 0 0 1rem; background: #f0f6fc; border: 1px solid #c5d9ed; border-radius: 4px; }
+#armenus-app .armenus-jump ul { display: contents; list-style: none; }
+#armenus-app .armenus-jump li { margin: 0; }
+#armenus-app .armenus-jump-label { font-weight: 600; }
+#armenus-app .armenus-jump-all { margin-left: auto; display: inline-flex; gap: .4rem; }
+#armenus-app .armenus-savebar { position: sticky; bottom: 0; z-index: 20; display: flex; gap: .75rem; align-items: center; justify-content: flex-end; margin: 1rem -12px -12px; padding: .75rem 12px; background: #fff; border-top: 1px solid #c3c4c7; box-shadow: 0 -2px 6px rgba(0,0,0,.06); }
+#armenus-app .armenus-status { margin-right: auto; color: #50575e; }
+#armenus-app .armenus-savebar.is-dirty .armenus-status { color: #996800; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { #armenus-app .armenus-toggle-icon::before { transition: none; } }
+/* Phones and narrow windows: WordPress puts the side boxes (Publish, Menu page) above the editor; put the editor first. */
+@media (max-width: 850px) {
+	.post-type-armenus_menu #post-body { display: flex; flex-direction: column; }
+	.post-type-armenus_menu #post-body #post-body-content { order: 0; }
+	.post-type-armenus_menu #post-body #postbox-container-2 { order: 1; }
+	.post-type-armenus_menu #post-body #postbox-container-1 { order: 2; }
+	#armenus-app .armenus-row > .armenus-field { flex-basis: 100%; }
+	#armenus-app .armenus-section-head .armenus-field { flex-basis: 100%; }
+	#armenus-app .armenus-section.is-sub { margin-left: 1rem; }
+	/* Dietary tags on one row: tighter cards and gaps, full-size (touch) checkboxes kept. Hide and Remove go below. */
+	#armenus-app .armenus-section { padding: .6rem; }
+	#armenus-app .armenus-item { padding: .5rem .5rem .5rem .25rem; gap: .25rem; }
+	#armenus-app .armenus-row--meta { gap: .5rem .75rem; }
+	#armenus-app .armenus-tags { flex-basis: 100%; flex-wrap: nowrap; gap: .4rem; }
+	#armenus-app .armenus-check { gap: .15rem; }
+	#armenus-app .armenus-check input[type="checkbox"] { margin: 0; }
+}
+@media (max-width: 359px) { #armenus-app .armenus-tags { flex-wrap: wrap; } }

@@ -1,0 +1,10 @@
+.git/
+.github/
+.gitignore
+.gitattributes
+.deployignore
+.DS_Store
+deploy
+README.md
+CLAUDE.md
+phpcs.xml.dist
