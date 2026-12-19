@@ -4,7 +4,7 @@ Tags: restaurant, menu, food menu, accessibility, schema
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.5.0
+Stable tag: 0.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,7 +92,7 @@ They stay in the database, so reinstalling brings them back. To delete everythin
 
 Newest first. Dates are YYYY-MM-DD.
 
-= 0.5.0 =
+= 0.5.1 =
 2026-12-19
 * Dish photos from the Media Library, with a description for screen readers on each dish.
 * Featured checkbox on dishes, and a Featured dishes block, shortcode and WPBakery element.

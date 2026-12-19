@@ -304,7 +304,7 @@ class ARMenus_Menus {
 	}
 
 	/** One dish: name, tags, price, description, and the photo when there is one (after the text, so it's read second). */
-	public static function item_html( $i, $tags, $show_images = true, $tag = 'li', $size = 'medium', $sizes = '(max-width: 600px) 96px, 160px' ) {
+	public static function item_html( $i, $tags, $show_images = true, $tag = 'li', $size = 'thumbnail', $sizes = '(max-width: 600px) 72px, 120px' ) {
 		$i       = wp_parse_args( $i, array( 'name' => '', 'desc' => '', 'price' => '', 'tags' => array(), 'image' => 0, 'alt' => '', 'featured' => false ) );
 		$photo   = $show_images ? self::photo( $i, $size, $sizes ) : '';
 		$classes = 'armenus-menu__item' . ( $photo ? ' has-photo' : '' ) . ( $i['featured'] ? ' is-featured' : '' );
@@ -337,7 +337,7 @@ class ARMenus_Menus {
 	}
 
 	/** The dish photo. Its alt is the description staff wrote; empty means screen readers skip it (the name is beside it). */
-	private static function photo( $i, $size = 'medium', $sizes = '(max-width: 600px) 96px, 160px' ) {
+	private static function photo( $i, $size = 'thumbnail', $sizes = '(max-width: 600px) 72px, 120px' ) {
 		if ( empty( $i['image'] ) || ! wp_attachment_is_image( $i['image'] ) ) {
 			return '';
 		}
