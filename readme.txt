@@ -72,11 +72,13 @@ They stay in the database, so reinstalling brings them back. To delete everythin
 
 == Screenshots ==
 
-1. A menu on the site, with dietary tags and the legend.
-2. The menu editor: folded sections with a Jump to list.
+1. A menu on the site with the basic styles: sections, dietary tags and prices.
+2. The menu editor: long menus open folded, with a Jump to list.
 3. Editing a section's dishes.
-4. Hours & details.
-5. What a Menu editor sees in wp-admin.
+4. The Restaurant menu block in the block editor.
+5. Hours & details: hours, address and outside links in one place.
+6. Settings: dietary tags, styles, staff access and uninstall.
+7. What a Menu editor sees in wp-admin.
 
 == Changelog ==
 

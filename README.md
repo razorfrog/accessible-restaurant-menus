@@ -66,3 +66,9 @@ load with it, so caches pick up changes.
 ## License
 
 GPL-2.0-or-later.
+
+## wordpress.org listing images
+
+`.wordpress-org/` holds the banner, icon and screenshots (screenshot-N.png matches the numbered list in
+`readme.txt`). They go in the plugin's SVN `assets/` folder, not in the zip. The screenshots come from a
+made-up restaurant on a stock WordPress test site with the default block theme.
