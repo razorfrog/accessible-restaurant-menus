@@ -3,9 +3,9 @@
  * Who can edit menus and the restaurant details.
  *
  * Menus have their own capabilities (edit_armenus_menus and the rest) and the details page needs
- * manage_armenus_info. Administrators and Editors get all of them. The "Menu editor" role is for
+ * manage_armenus_details. Administrators and Editors get all of them. The "Menu editor" role is for
  * restaurant staff who should only change menus, hours and links: wp-admin shows them Menus and
- * their profile, nothing else. Give staff that role in Users.
+ * their profile, nothing else (Menus › Settings can turn that off). Give staff that role in Users.
  *
  * The capabilities are written into the roles once per ARMenus_Roles::VERSION (on the first admin
  * page load after an update), because roles are stored in the database.
@@ -82,7 +82,7 @@ class ARMenus_Roles {
 
 	/** Menu editors see Menus and their profile; the Dashboard and anything plugins add for "read" go. */
 	public static function trim_menu() {
-		if ( ! self::is_menu_editor() ) {
+		if ( ! self::is_menu_editor() || ! ARMenus_Settings::get()['staff_view'] ) {
 			return;
 		}
 		// "WordPress x.y is available! Please notify the site administrator" means nothing to staff.
@@ -98,7 +98,7 @@ class ARMenus_Roles {
 
 	/** Menu editors land on the menu list after logging in. */
 	public static function login_redirect( $to, $requested, $user ) {
-		if ( $user instanceof WP_User && in_array( self::ROLE, (array) $user->roles, true ) && ( '' === $requested || admin_url() === $requested ) ) {
+		if ( $user instanceof WP_User && in_array( self::ROLE, (array) $user->roles, true ) && ARMenus_Settings::get()['staff_view'] && ( '' === $requested || admin_url() === $requested ) ) {
 			return admin_url( 'edit.php?post_type=armenus_menu' );
 		}
 		return $to;

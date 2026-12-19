@@ -68,9 +68,9 @@ class ARMenus_Details {
 			if ( '' !== $d['phone_tel'] ) {
 				$data[ $key ]['telephone'] = $d['phone_tel'];
 			}
-			$menus = get_page_by_path( 'menus' );
-			if ( $menus && 'publish' === $menus->post_status ) {
-				$data[ $key ]['hasMenu'] = get_permalink( $menus );
+			$menus = ARMenus_Settings::menus_page_url();
+			if ( $menus ) {
+				$data[ $key ]['hasMenu'] = $menus;
 			}
 			if ( ! empty( $d['links']['reserve'] ) ) {
 				$data[ $key ]['acceptsReservations'] = $d['links']['reserve'];
@@ -200,10 +200,10 @@ class ARMenus_Details {
 						'name'      => __( 'Restaurant name', 'accessible-restaurant-menus' ),
 						'street'    => __( 'Street address', 'accessible-restaurant-menus' ),
 						'city'      => __( 'City', 'accessible-restaurant-menus' ),
-						'region'    => __( 'State', 'accessible-restaurant-menus' ),
-						'postcode'  => __( 'ZIP code', 'accessible-restaurant-menus' ),
+						'region'    => __( 'State or region', 'accessible-restaurant-menus' ),
+						'postcode'  => __( 'Postal code', 'accessible-restaurant-menus' ),
 						'phone'     => __( 'Phone, as shown', 'accessible-restaurant-menus' ),
-						'phone_tel' => __( 'Phone, digits only (for tap to call)', 'accessible-restaurant-menus' ),
+						'phone_tel' => __( 'Phone, digits only with country code, e.g. +14155550100 (for tap to call)', 'accessible-restaurant-menus' ),
 						'email'     => __( 'Email', 'accessible-restaurant-menus' ),
 						'cuisine'   => __( 'Cuisine (for search engines)', 'accessible-restaurant-menus' ),
 						'price'     => __( 'Price range, e.g. $$$ (for search engines)', 'accessible-restaurant-menus' ),
@@ -260,6 +260,7 @@ class ARMenus_Details {
 		$atts = shortcode_atts( array( 'field' => 'name', 'link' => 'yes' ), $atts, 'armenus_info' );
 		$d    = self::get();
 		$link = 'no' !== $atts['link'];
+		ARMenus_Front::enqueue();
 		switch ( $atts['field'] ) {
 			case 'address':
 			case 'address_lines':
@@ -271,7 +272,7 @@ class ARMenus_Details {
 				$map = isset( $d['links']['map'] ) ? $d['links']['map'] : '';
 				if ( $link && $map ) {
 					$html = '<a class="armenus-address-link" href="' . esc_url( $map ) . '" target="_blank" rel="noopener">' . $html
-						. '<span class="screen-reader-text"> ' . esc_html__( '(map, opens in a new tab)', 'accessible-restaurant-menus' ) . '</span></a>';
+						. ARMenus_Front::sr( ' ' . __( '(map, opens in a new tab)', 'accessible-restaurant-menus' ) ) . '</a>';
 				}
 				return $html;
 			case 'phone':
@@ -295,6 +296,7 @@ class ARMenus_Details {
 		if ( empty( $d['hours'] ) ) {
 			return '';
 		}
+		ARMenus_Front::enqueue();
 		$html = '<dl class="armenus-hours">';
 		foreach ( $d['hours'] as $row ) {
 			$html .= '<div class="armenus-hours__row"><dt class="armenus-hours__days">' . esc_html( $row['days'] ) . '</dt><dd class="armenus-hours__times">' . esc_html( $row['times'] ) . '</dd></div>';
@@ -324,6 +326,7 @@ class ARMenus_Details {
 		if ( ! $url ) {
 			return '';
 		}
+		ARMenus_Front::enqueue();
 		$types = self::link_types();
 		$text  = '' !== $atts['text'] ? $atts['text'] : ( isset( $types[ $atts['type'] ] ) ? $types[ $atts['type'] ] : $url );
 		return self::anchor( $url, $text, 'armenus-link armenus-link--' . sanitize_html_class( $atts['type'] ) . ' ' . $atts['class'], 'no' !== $atts['newtab'] );
@@ -338,7 +341,7 @@ class ARMenus_Details {
 		$extra    = '';
 		if ( $external && $newtab ) {
 			$attrs .= ' target="_blank" rel="noopener"';
-			$extra  = '<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'accessible-restaurant-menus' ) . '</span>';
+			$extra  = ARMenus_Front::sr( ' ' . __( '(opens in a new tab)', 'accessible-restaurant-menus' ) );
 		}
 		return '<a' . $attrs . '>' . esc_html( $text ) . $extra . '</a>';
 	}

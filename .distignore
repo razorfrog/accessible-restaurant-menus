@@ -1,0 +1,18 @@
+# Not shipped to WordPress.org
+.git
+.github
+.gitignore
+.gitattributes
+.distignore
+.deployignore
+.DS_Store
+__MACOSX
+README.md
+CLAUDE.md
+deploy
+phpcs.xml.dist
+composer.json
+composer.lock
+vendor
+node_modules
+*.zip

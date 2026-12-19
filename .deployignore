@@ -8,3 +8,5 @@ deploy
 README.md
 CLAUDE.md
 phpcs.xml.dist
+.distignore
+readme.txt

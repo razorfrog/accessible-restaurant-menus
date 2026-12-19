@@ -31,18 +31,9 @@ class ARMenus_Menus {
 		add_action( 'wp_footer', array( __CLASS__, 'schema' ) );
 	}
 
-	/** Dietary tags: key => array( short label shown, full name read out ). Filter to change per site. */
+	/** Dietary tags: key => array( short label shown, full name read out ). Set in Menus › Settings; the armenus_dietary_tags filter runs last. */
 	public static function tags() {
-		return apply_filters(
-			'armenus_dietary_tags',
-			array(
-				'v'  => array( 'V', __( 'Vegetarian', 'accessible-restaurant-menus' ) ),
-				'vg' => array( 'VG', __( 'Vegan', 'accessible-restaurant-menus' ) ),
-				'gf' => array( 'GF', __( 'Gluten free', 'accessible-restaurant-menus' ) ),
-				'n'  => array( 'N', __( 'Contains nuts', 'accessible-restaurant-menus' ) ),
-				'na' => array( 'NA', __( 'Non-alcoholic', 'accessible-restaurant-menus' ) ),
-			)
-		);
+		return apply_filters( 'armenus_dietary_tags', ARMenus_Settings::tags() );
 	}
 
 	public static function register() {
@@ -240,6 +231,7 @@ class ARMenus_Menus {
 		if ( ! $post ) {
 			return current_user_can( 'edit_pages' ) ? '<p><em>' . esc_html__( 'Menu not found.', 'accessible-restaurant-menus' ) . '</em></p>' : '';
 		}
+		ARMenus_Front::enqueue();
 		$data  = self::data( $post->ID );
 		$tags  = self::tags();
 		$h     = max( 2, min( 5, (int) $atts['heading'] ) );
@@ -280,13 +272,13 @@ class ARMenus_Menus {
 						$html .= '<ul class="armenus-menu__tags">';
 						foreach ( $i['tags'] as $t ) {
 							if ( isset( $tags[ $t ] ) ) {
-								$html .= '<li class="armenus-menu__tag armenus-menu__tag--' . esc_attr( $t ) . '"><span aria-hidden="true">' . esc_html( $tags[ $t ][0] ) . '</span><span class="screen-reader-text">' . esc_html( $tags[ $t ][1] ) . '</span></li>';
+								$html .= '<li class="armenus-menu__tag armenus-menu__tag--' . esc_attr( $t ) . '"><span aria-hidden="true">' . esc_html( $tags[ $t ][0] ) . '</span>' . ARMenus_Front::sr( $tags[ $t ][1] ) . '</li>';
 							}
 						}
 						$html .= '</ul>';
 					}
 					if ( '' !== $i['price'] ) {
-						$html .= ' <span class="armenus-menu__price"><span class="screen-reader-text">' . esc_html__( 'Price:', 'accessible-restaurant-menus' ) . ' </span>' . esc_html( $i['price'] ) . '</span>';
+						$html .= ' <span class="armenus-menu__price">' . ARMenus_Front::sr( __( 'Price:', 'accessible-restaurant-menus' ) . ' ' ) . esc_html( $i['price'] ) . '</span>';
 					}
 					$html .= '</div>';
 					$html .= self::paras( $i['desc'], 'armenus-menu__desc' );
@@ -314,10 +306,14 @@ class ARMenus_Menus {
 			$current = $page === $here ? ' aria-current="page"' : '';
 			$items  .= '<li class="armenus-menu-links__item"><a href="' . esc_url( get_permalink( $page ) ) . '"' . $current . '>' . esc_html( get_the_title( $m ) ) . '</a></li>';
 		}
+		if ( $items ) {
+			ARMenus_Front::enqueue();
+		}
 		return $items ? '<nav class="armenus-menu-links" aria-label="' . esc_attr( $atts['label'] ) . '"><ul>' . $items . '</ul></nav>' : '';
 	}
 
 	public static function sc_legend() {
+		ARMenus_Front::enqueue();
 		$html = '<ul class="armenus-menu-legend">';
 		foreach ( self::tags() as $key => $t ) {
 			$html .= '<li class="armenus-menu-legend__item"><span class="armenus-menu__tag armenus-menu__tag--' . esc_attr( $key ) . '" aria-hidden="true">' . esc_html( $t[0] ) . '</span> ' . esc_html( $t[1] ) . '</li>';

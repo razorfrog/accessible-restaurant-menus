@@ -3,7 +3,7 @@
 A WordPress plugin for restaurant menus that staff can keep up to date, printed as plain, accessible HTML.
 No online ordering, no reservations, no built-in styling: your theme decides how the menu looks.
 
-By [Razorfrog Web Design](https://razorfrog.com/). Not yet on wordpress.org.
+By [Razorfrog Web Design](https://razorfrog.com/). Not yet on wordpress.org; `readme.txt` is the wordpress.org listing.
 
 ## What it adds
 
@@ -28,6 +28,19 @@ By [Razorfrog Web Design](https://razorfrog.com/). Not yet on wordpress.org.
   local business type set to a Restaurant (or another local business), its schema also takes the hours,
   cuisine, price range, phone, the `/menus/` page, the reservations link and the social links.
 
+## Blocks
+
+Restaurant menu, Menu links, Dietary legend and Opening hours (category Widgets), rendered on the
+server by the same code as the shortcodes.
+
+## Settings (Menus › Settings, administrators)
+
+Dietary tags, basic styles (`assets/menu.css`, on by default), the Menu editor sidebar and login
+redirect (on by default), the menus overview page for search engines (default: a page at `/menus/`),
+and an opt-in to delete all data on uninstall (otherwise menus, details and the role stay).
+Screen reader text uses the always-loaded `.armenus-sr` rule, so it works on themes without
+`.screen-reader-text`.
+
 ## Shortcodes (each also a WPBakery element under "Restaurant")
 
 | Shortcode | Output |
@@ -39,13 +52,14 @@ By [Razorfrog Web Design](https://razorfrog.com/). Not yet on wordpress.org.
 | `[armenus_link type="reserve" text="Reserve" class="theme-button"]` | A link from Hours & details. Outside links open in a new tab and say so to screen readers. Prints nothing when the link is empty. |
 | `[armenus_info field="address"]` | `name`, `address`, `address_lines` (opens the Map link), `phone` (tap to call), `email`. `link="no"` for plain text. |
 
-Dietary tags default to V, VG, GF, N (contains nuts), NA (non-alcoholic); change them with the
-`armenus_dietary_tags` filter. Front-end classes start with `armenus-` (BEM: `armenus-menu__item`,
+Dietary tags default to V, VG, GF, N (contains nuts), NA (non-alcoholic); change them in Settings
+(the `armenus_dietary_tags` filter runs last). Front-end classes start with `armenus-` (BEM: `armenus-menu__item`,
 `armenus-menu__price`...) for your theme to style.
 
 ## Development
 
-`./deploy <site> [--go|--check-server]` is Razorfrog's tool for trying a build on one of our dev sites
+Releases follow the wordpress.org steps: `readme.txt` Stable tag, changelog, the zip without the
+`.distignore` files. `./deploy <site> [--go|--check-server]` is Razorfrog's tool for trying a build on one of our dev sites
 (it needs our servers). Bump `Version` in the plugin header and `ARMENUS_VERSION` together; admin assets
 load with it, so caches pick up changes.
 

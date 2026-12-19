@@ -1,0 +1,94 @@
+=== Accessible Restaurant Menus ===
+Contributors: razorfrog
+Tags: restaurant, menu, food menu, accessibility, schema
+Requires at least: 6.5
+Tested up to: 7.2
+Requires PHP: 7.4
+Stable tag: 0.4.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Restaurant menus your staff can keep up to date, printed as plain, accessible HTML that your theme styles.
+
+== Description ==
+
+Accessible Restaurant Menus does one job: it puts a restaurant's menus, hours and links on its website in a way every guest can read, and keeps them easy for staff to change. No online ordering, no reservations, no upsell.
+
+**One screen per menu.** Each menu (Lunch, Dinner, Drinks...) is a single form of sections and dishes: name, description, price and dietary tags. Drag to reorder. Hide a dish that's sold out without deleting it. Long menus open folded, with a Jump to list, so staff find the section they need. Every save is kept in Revisions, so a mistake is one click to undo.
+
+**Accessible output.** Sections are real headings and dishes are lists, so screen reader users can move through a menu by section. Prices are announced as prices. Dietary tags show short letters (V, GF) and are read out in full ("Vegetarian", "Gluten free"), and a legend explains them. Links that open a new tab say so.
+
+**Your theme decides the look.** The output is clean HTML with clear class names. Basic styles come with it and can be switched off when the theme styles the menus itself.
+
+**Hours, address and links in one place.** Menus › Hours & details holds the opening hours, address, phone and outside links (reservations, ordering, gift cards, social profiles). Blocks and shortcodes print them anywhere, so the header, footer and contact page always agree. A link left empty simply doesn't show.
+
+**A role for restaurant staff.** Give someone the Menu editor role and they can change the menus, hours and links, and nothing else: wp-admin shows them only Menus and their profile.
+
+**Search engines.** Menus on a page are described with schema.org Menu data. With Rank Math's local business schema, the hours, cuisine, price range, phone, menu page, reservations link and social profiles are added to it too.
+
+= Blocks =
+
+* **Restaurant menu**: one menu, with a choice of heading level.
+* **Menu links**: links between the menu pages, with the current one marked.
+* **Dietary legend**: what the dietary tags mean.
+* **Opening hours**: the hours, with an optional note.
+
+= Shortcodes =
+
+The same output is available as shortcodes (also WPBakery elements under "Restaurant"):
+
+* `[armenus_menu menu="dinner" heading="2" title="no"]`
+* `[armenus_menu_links]`
+* `[armenus_menu_legend]`
+* `[armenus_hours note="yes"]`
+* `[armenus_link type="reserve" text="Reserve a table"]` (types: reserve, order, giftcard, events, catering, careers, map, instagram, facebook)
+* `[armenus_info field="address_lines"]` (fields: name, address, address_lines, phone, email, hours_note and the rest of Hours & details)
+
+== Installation ==
+
+1. Install and activate the plugin.
+2. Go to **Menus › Hours & details** and fill in the restaurant's hours, address and links.
+3. Go to **Menus › Add menu**, name it ("Dinner") and add sections and dishes.
+4. Make a page for the menu, add the **Restaurant menu** block (or the shortcode), and pick the page in the menu's **Menu page** box so the menus link to each other.
+5. Optional: check **Menus › Settings** for the dietary tags, basic styles and staff access, and give staff the **Menu editor** role in Users.
+
+== Frequently Asked Questions ==
+
+= Can I change the dietary tags? =
+
+Yes, in Menus › Settings: a short label shown beside the dish and the full name read out by screen readers. Developers can also use the `armenus_dietary_tags` filter.
+
+= Does it do online ordering or reservations? =
+
+No. It links to the service the restaurant already uses (set the links in Hours & details).
+
+= How do I style the menus? =
+
+Turn off the basic styles in Menus › Settings and style the classes in your theme: `.armenus-menu`, `.armenus-menu__section`, `.armenus-menu__item`, `.armenus-menu__name`, `.armenus-menu__price`, `.armenus-menu__tag`, `.armenus-hours` and the rest.
+
+= What happens to my menus if I delete the plugin? =
+
+They stay in the database, so reinstalling brings them back. To delete everything when the plugin is deleted, tick the Uninstall option in Menus › Settings first.
+
+== Screenshots ==
+
+1. A menu on the site, with dietary tags and the legend.
+2. The menu editor: folded sections with a Jump to list.
+3. Editing a section's dishes.
+4. Hours & details.
+5. What a Menu editor sees in wp-admin.
+
+== Changelog ==
+
+Newest first. Dates are YYYY-MM-DD.
+
+= 0.4.0 =
+2026-12-19
+* Blocks: Restaurant menu, Menu links, Dietary legend, Opening hours.
+* Menus › Settings: dietary tags, basic styles, what Menu editors see, the menus page for search engines, and an opt-in to delete everything on uninstall.
+* Basic styles (optional), and screen reader text that works on any theme.
+* Address fields for restaurants outside the US.
+
+= 0.3.0 =
+2026-12-19
+* First version under this name.
