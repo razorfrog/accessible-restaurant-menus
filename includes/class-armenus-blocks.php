@@ -1,6 +1,6 @@
 <?php
 /**
- * Blocks for the block editor: Restaurant menu, Menu links, Dietary legend and Opening hours.
+ * Blocks for the block editor: Restaurant menu, Featured dishes, Menu links, Dietary legend and Opening hours.
  * Each is rendered on the server by the same code as its shortcode, so both always match.
  */
 
@@ -38,6 +38,7 @@ class ARMenus_Blocks {
 					'menu'      => array( 'type' => 'string', 'default' => '' ),
 					'heading'   => array( 'type' => 'number', 'default' => 2 ),
 					'showTitle' => array( 'type' => 'boolean', 'default' => false ),
+					'showImages' => array( 'type' => 'boolean', 'default' => true ),
 				),
 				'render_callback' => array( __CLASS__, 'render_menu' ),
 			)
@@ -47,6 +48,17 @@ class ARMenus_Blocks {
 			$common + array(
 				'attributes'      => array( 'label' => array( 'type' => 'string', 'default' => '' ) ),
 				'render_callback' => array( __CLASS__, 'render_links' ),
+			)
+		);
+		register_block_type(
+			'armenus/featured',
+			$common + array(
+				'attributes'      => array(
+					'menu'       => array( 'type' => 'string', 'default' => '' ),
+					'limit'      => array( 'type' => 'number', 'default' => 6 ),
+					'showImages' => array( 'type' => 'boolean', 'default' => true ),
+				),
+				'render_callback' => array( __CLASS__, 'render_featured' ),
 			)
 		);
 		register_block_type( 'armenus/legend', $common + array( 'render_callback' => array( __CLASS__, 'render_legend' ) ) );
@@ -76,7 +88,7 @@ class ARMenus_Blocks {
 	}
 
 	public static function render_menu( $attrs ) {
-		$attrs = wp_parse_args( (array) $attrs, array( 'menu' => '', 'heading' => 2, 'showTitle' => false ) );
+		$attrs = wp_parse_args( (array) $attrs, array( 'menu' => '', 'heading' => 2, 'showTitle' => false, 'showImages' => true ) );
 		if ( '' === $attrs['menu'] ) {
 			return '';
 		}
@@ -86,6 +98,21 @@ class ARMenus_Blocks {
 					'menu'    => $attrs['menu'],
 					'heading' => (string) (int) $attrs['heading'],
 					'title'   => $attrs['showTitle'] ? 'yes' : 'no',
+					'images'  => $attrs['showImages'] ? 'yes' : 'no',
+				)
+			),
+			'armenus-block'
+		);
+	}
+
+	public static function render_featured( $attrs ) {
+		$attrs = wp_parse_args( (array) $attrs, array( 'menu' => '', 'limit' => 6, 'showImages' => true ) );
+		return self::wrap(
+			ARMenus_Menus::sc_featured(
+				array(
+					'menu'   => $attrs['menu'],
+					'limit'  => (string) (int) $attrs['limit'],
+					'images' => $attrs['showImages'] ? 'yes' : 'no',
 				)
 			),
 			'armenus-block'

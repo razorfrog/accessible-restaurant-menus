@@ -33,3 +33,19 @@
 .armenus-menu-legend { margin: 0 0 1.5rem; }
 .armenus-menu__desc, .armenus-menu__section-note, .armenus-menu__intro, .armenus-menu__footer { text-wrap: pretty; }
 .armenus-menu__title, .armenus-menu__section-title { text-wrap: balance; }
+
+/* Dish photos: the text first in the page (read first), the photo shown beside it. */
+.armenus-menu__item.has-photo { display: grid; grid-template-columns: 1fr 160px; gap: 0 1.25rem; align-items: start; }
+.armenus-menu__photo { margin: 0; }
+.armenus-menu__img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
+@media (max-width: 600px) {
+	.armenus-menu__item.has-photo { grid-template-columns: 1fr 96px; gap: 0 .9rem; }
+}
+
+/* Featured dishes: cards with the photo on top. */
+.armenus-featured { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 1.5rem; }
+.armenus-featured > .armenus-menu__item { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; }
+.armenus-featured > .armenus-menu__item.has-photo { display: flex; }
+.armenus-featured .armenus-menu__photo { order: -1; margin: 0 0 .75rem; }
+.armenus-featured .armenus-menu__img { aspect-ratio: 4 / 3; }
+.armenus-featured .armenus-menu__desc { margin-top: .35em; }

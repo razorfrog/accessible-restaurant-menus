@@ -17,7 +17,7 @@ class ARMenus_Roles {
 
 	const CAP     = 'manage_armenus_details';
 	const ROLE    = 'armenus_menu_editor';
-	const VERSION = '1';
+	const VERSION = '2';
 	const OPTION  = 'armenus_roles_version';
 
 	public static function init() {
@@ -60,8 +60,8 @@ class ARMenus_Roles {
 				}
 			}
 		}
-		// Staff: menus (no deleting a whole menu) and the details page. "read" lets them into wp-admin.
-		$caps = array( 'read' => true, self::CAP => true );
+		// Staff: menus (no deleting a whole menu), the details page and dish photos. "read" lets them into wp-admin.
+		$caps = array( 'read' => true, 'upload_files' => true, self::CAP => true ); // upload_files: dish photos
 		foreach ( self::menu_caps( false ) as $cap ) {
 			$caps[ $cap ] = true;
 		}

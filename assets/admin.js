@@ -7,6 +7,8 @@
 	if (!store || !app) { return; }
 
 	var tags = JSON.parse(app.getAttribute('data-tags') || '[]');
+	var images = JSON.parse(app.getAttribute('data-images') || '{}'); // id -> { thumb, alt }
+	var canUpload = app.getAttribute('data-media') === '1' && window.wp && wp.media;
 	var data;
 	try { data = JSON.parse(store.value || '{}'); } catch (e) { data = {}; }
 	data.sections = data.sections || [];
@@ -39,10 +41,52 @@
 		var box = el('input', { type: 'checkbox', id: id, 'class': cls, checked: on });
 		return el('span', { 'class': 'armenus-check' }, [box, el('label', { 'for': id, text: label })]);
 	}
+	/* Optional photo: picked from the Media Library. The description for screen readers is kept with the
+	   dish (staff may not be able to edit the Media Library), prefilled from the photo's own alt text. */
+	function photoBox(item) {
+		var box = el('div', { 'class': 'armenus-photo' });
+		var idInput = el('input', { type: 'hidden', 'class': 'armenus-image', value: item.image ? String(item.image) : '' });
+		var alt = el('input', { type: 'text', 'class': 'armenus-alt', value: item.alt || '' });
+		var altField = field('Photo description for screen readers (optional: leave empty when the dish name says enough)', alt);
+		var thumb = el('span', { 'class': 'armenus-thumb' });
+		var pick = el('button', { type: 'button', 'class': 'button' });
+		var drop = el('button', { type: 'button', 'class': 'button-link armenus-photo-remove', text: 'Remove photo' });
+		function show(id, url) {
+			thumb.textContent = '';
+			if (id) {
+				thumb.appendChild(el('img', { src: url || '', alt: '', width: '64', height: '64' }));
+			}
+			pick.textContent = id ? 'Change photo' : 'Add photo';
+			drop.hidden = !id;
+			altField.hidden = !id;
+			box.classList.toggle('has-photo', !!id);
+		}
+		var known = item.image && images[item.image];
+		show(item.image && known ? item.image : 0, known ? known.thumb : '');
+		if (item.image && !known) { idInput.value = ''; } // the photo was deleted from the Media Library
+		pick.addEventListener('click', function () {
+			var frame = wp.media({ title: 'Photo for this dish', button: { text: 'Use this photo' }, library: { type: 'image' }, multiple: false });
+			frame.on('select', function () {
+				var a = frame.state().get('selection').first().toJSON();
+				var url = a.sizes && a.sizes.thumbnail ? a.sizes.thumbnail.url : a.url;
+				images[a.id] = { thumb: url, alt: a.alt || '' };
+				idInput.value = String(a.id);
+				if (!alt.value) { alt.value = a.alt || ''; }
+				show(a.id, url);
+				markDirty();
+			});
+			frame.open();
+		});
+		drop.addEventListener('click', function () { idInput.value = ''; alt.value = ''; show(0); markDirty(); pick.focus(); });
+		if (!canUpload) { pick.hidden = true; drop.hidden = true; }
+		box.appendChild(el('div', { 'class': 'armenus-photo-row' }, [thumb, pick, drop, idInput]));
+		box.appendChild(altField);
+		return (canUpload || item.image) ? box : null;
+	}
 	function handle(label) { return el('span', { 'class': 'armenus-handle', title: label, 'aria-hidden': 'true', text: '☰' }); }
 
 	function itemRow(item) {
-		item = item || { name: '', desc: '', price: '', tags: [], hidden: false };
+		item = item || { name: '', desc: '', price: '', tags: [], hidden: false, image: 0, alt: '', featured: false };
 		var tagBoxes = el('span', { 'class': 'armenus-tags' }, tags.map(function (t) {
 			var c = check(t.short, (item.tags || []).indexOf(t.key) !== -1, 'armenus-tag');
 			c.querySelector('input').setAttribute('data-tag', t.key);
@@ -62,7 +106,8 @@
 					field('Price', el('input', { type: 'text', 'class': 'armenus-price small-text', value: item.price || '' }))
 				]),
 				field('Description', el('textarea', { 'class': 'armenus-desc', rows: '2', value: item.desc || '' })),
-				el('div', { 'class': 'armenus-row armenus-row--meta' }, [tagBoxes, check('Hide', item.hidden, 'armenus-hide'), remove])
+				photoBox(item),
+				el('div', { 'class': 'armenus-row armenus-row--meta' }, [tagBoxes, check('Featured', item.featured, 'armenus-featured'), check('Hide', item.hidden, 'armenus-hide'), remove])
 			])
 		]);
 		row.querySelector('.armenus-hide').addEventListener('change', function () { row.classList.toggle('is-hidden', this.checked); });
@@ -225,6 +270,9 @@
 					desc: row.querySelector('.armenus-desc').value,
 					price: row.querySelector('.armenus-price').value,
 					hidden: row.querySelector('.armenus-hide').checked,
+					featured: row.querySelector('.armenus-featured').checked,
+					image: row.querySelector('.armenus-image') ? parseInt(row.querySelector('.armenus-image').value, 10) || 0 : 0,
+					alt: row.querySelector('.armenus-alt') ? row.querySelector('.armenus-alt').value : '',
 					tags: Array.prototype.map.call(row.querySelectorAll('.armenus-tag:checked'), function (b) { return b.getAttribute('data-tag'); })
 				});
 			});

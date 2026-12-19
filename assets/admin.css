@@ -60,3 +60,11 @@
 	#armenus-app .armenus-check input[type="checkbox"] { margin: 0; }
 }
 @media (max-width: 359px) { #armenus-app .armenus-tags { flex-wrap: wrap; } }
+
+/* 0.5.0: dish photos and Featured. */
+#armenus-app .armenus-photo { margin: 0 0 .4rem; }
+#armenus-app .armenus-photo-row { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+#armenus-app .armenus-thumb img { display: block; width: 64px; height: 64px; object-fit: cover; border-radius: 3px; border: 1px solid #dcdcde; }
+#armenus-app .armenus-photo .armenus-field { margin: .4rem 0 0; }
+#armenus-app .armenus-photo-remove { color: #b32d2e; }
+#armenus-app .armenus-photo .armenus-field[hidden], #armenus-app .armenus-photo button[hidden] { display: none; }

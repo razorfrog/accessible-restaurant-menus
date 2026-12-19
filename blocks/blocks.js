@@ -49,6 +49,11 @@
 							label: __( 'Show the menu\'s name as a heading', domain ),
 							checked: a.showTitle,
 							onChange: function ( v ) { props.setAttributes( { showTitle: v } ); }
+						} ),
+						el( c.ToggleControl, {
+							label: __( 'Show dish photos', domain ),
+							checked: a.showImages,
+							onChange: function ( v ) { props.setAttributes( { showImages: v } ); }
 						} )
 					)
 				),
@@ -58,6 +63,42 @@
 						data.menus.length
 							? picker
 							: el( 'p', null, __( 'No menus yet. Add one under Menus in the admin sidebar.', domain ) ) )
+			);
+		},
+		save: function () { return null; }
+	} );
+
+	wp.blocks.registerBlockType( 'armenus/featured', {
+		apiVersion: 3,
+		title: __( 'Featured dishes', domain ),
+		description: __( 'The dishes marked Featured on your menus, with their photos.', domain ),
+		icon: 'star-filled',
+		category: 'widgets',
+		keywords: [ __( 'menu', domain ), __( 'food', domain ), __( 'specials', domain ) ],
+		edit: function ( props ) {
+			var a = props.attributes;
+			return el( 'div', be.useBlockProps(),
+				el( be.InspectorControls, null,
+					el( c.PanelBody, { title: __( 'Featured dishes', domain ) },
+						el( c.SelectControl, {
+							label: __( 'From', domain ),
+							value: a.menu,
+							options: [ { value: '', label: __( 'All menus', domain ) } ].concat( data.menus ),
+							onChange: function ( v ) { props.setAttributes( { menu: v } ); }
+						} ),
+						el( c.RangeControl, {
+							label: __( 'Most dishes to show', domain ),
+							value: a.limit, min: 1, max: 24,
+							onChange: function ( v ) { props.setAttributes( { limit: v || 6 } ); }
+						} ),
+						el( c.ToggleControl, {
+							label: __( 'Show dish photos', domain ),
+							checked: a.showImages,
+							onChange: function ( v ) { props.setAttributes( { showImages: v } ); }
+						} )
+					)
+				),
+				preview( 'armenus/featured', a, __( 'No featured dishes yet: tick Featured on a dish in Menus.', domain ) )
 			);
 		},
 		save: function () { return null; }

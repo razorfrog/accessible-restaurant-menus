@@ -32,6 +32,21 @@ function armenus_wpbakery_elements() {
 				array( 'type' => 'dropdown', 'heading' => __( 'Menu', 'accessible-restaurant-menus' ), 'param_name' => 'menu', 'value' => $menus, 'admin_label' => true ),
 				array( 'type' => 'dropdown', 'heading' => __( 'Show the menu name as a heading', 'accessible-restaurant-menus' ), 'param_name' => 'title', 'value' => array( __( 'No', 'accessible-restaurant-menus' ) => 'no', __( 'Yes', 'accessible-restaurant-menus' ) => 'yes' ) ),
 				array( 'type' => 'dropdown', 'heading' => __( 'Heading level of the sections', 'accessible-restaurant-menus' ), 'param_name' => 'heading', 'value' => array( 'H2' => '2', 'H3' => '3', 'H4' => '4' ), 'description' => __( 'H2 when the page title is the only heading above the menu.', 'accessible-restaurant-menus' ) ),
+				array( 'type' => 'dropdown', 'heading' => __( 'Dish photos', 'accessible-restaurant-menus' ), 'param_name' => 'images', 'value' => array( __( 'Show', 'accessible-restaurant-menus' ) => 'yes', __( 'Hide', 'accessible-restaurant-menus' ) => 'no' ) ),
+			),
+		)
+	);
+	vc_map(
+		array(
+			'name'        => __( 'Featured dishes', 'accessible-restaurant-menus' ),
+			'description' => __( 'Dishes marked Featured, with their photos', 'accessible-restaurant-menus' ),
+			'base'        => 'armenus_featured',
+			'icon'        => 'dashicons dashicons-star-filled',
+			'category'    => $cat,
+			'params'      => array(
+				array( 'type' => 'dropdown', 'heading' => __( 'From', 'accessible-restaurant-menus' ), 'param_name' => 'menu', 'value' => array( __( 'All menus', 'accessible-restaurant-menus' ) => '' ) + array_slice( $menus, 1, null, true ), 'admin_label' => true ),
+				array( 'type' => 'textfield', 'heading' => __( 'Most dishes to show', 'accessible-restaurant-menus' ), 'param_name' => 'limit', 'value' => '6' ),
+				array( 'type' => 'dropdown', 'heading' => __( 'Dish photos', 'accessible-restaurant-menus' ), 'param_name' => 'images', 'value' => array( __( 'Show', 'accessible-restaurant-menus' ) => 'yes', __( 'Hide', 'accessible-restaurant-menus' ) => 'no' ) ),
 			),
 		)
 	);

@@ -9,7 +9,7 @@ By [Razorfrog Web Design](https://razorfrog.com/). Not yet on wordpress.org; `re
 
 - **Menus** (admin menu, post type `armenus_menu`). One post per menu (Lunch, Dinner, Drinks...). The
   edit screen is a form of sections and items: name, description, price (optional), dietary tags and
-  **Hide** (for something sold out or seasonal). A section can be a subsection of the one above (e.g.
+  **Hide** (for something sold out or seasonal), an optional photo (Media Library; its screen reader description is stored on the dish, prefilled from the photo's alt) and **Featured**. A section can be a subsection of the one above (e.g.
   Bubbles under Wine List): its heading goes one level down. Drag to reorder. The menu is stored as JSON
   in the `armenus_data` meta field, which WordPress keeps in revisions (6.4+), so the Revisions box
   can undo a change. **Menu page** (side box) links each menu to the page that shows it.
@@ -46,6 +46,7 @@ Screen reader text uses the always-loaded `.armenus-sr` rule, so it works on the
 | Shortcode | Output |
 |---|---|
 | `[armenus_menu menu="dinner" heading="2" title="no"]` | The menu: each section a `<section>` with an `h2` (or `heading`), items in a `<ul>`, the price with a hidden "Price:", dietary tags as short letters plus the full name for screen readers. Hidden items and sections are left out. |
+| `[armenus_featured menu="" limit="6" images="yes"]` | Dishes marked Featured (one menu or all, in menu order) as a `<ul class="armenus-featured">` of the same item markup, with a larger photo. |
 | `[armenus_menu_links]` | `<nav aria-label="Menus">` linking every menu that has a page, `aria-current="page"` on this one. |
 | `[armenus_menu_legend]` | What the dietary letters mean. |
 | `[armenus_hours note="yes"]` | Hours as a `<dl>`, then the note. |

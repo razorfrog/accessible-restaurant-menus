@@ -4,7 +4,7 @@ Tags: restaurant, menu, food menu, accessibility, schema
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.2
+Stable tag: 0.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,9 +14,11 @@ Restaurant menus your staff can keep up to date, printed as plain, accessible HT
 
 Accessible Restaurant Menus does one job: it puts a restaurant's menus, hours and links on its website in a way every guest can read, and keeps them easy for staff to change. No online ordering, no reservations, no upsell.
 
-**One screen per menu.** Each menu (Lunch, Dinner, Drinks...) is a single form of sections and dishes: name, description, price and dietary tags. Drag to reorder. Hide a dish that's sold out without deleting it. Long menus open folded, with a Jump to list, so staff find the section they need. Every save is kept in Revisions, so a mistake is one click to undo.
+**One screen per menu.** Each menu (Lunch, Dinner, Drinks...) is a single form of sections and dishes: name, description, price, dietary tags and an optional photo. Drag to reorder. Hide a dish that's sold out without deleting it. Long menus open folded, with a Jump to list, so staff find the section they need. Every save is kept in Revisions, so a mistake is one click to undo.
 
 **Accessible output.** Sections are real headings and dishes are lists, so screen reader users can move through a menu by section. Prices are announced as prices. Dietary tags show short letters (V, GF) and are read out in full ("Vegetarian", "Gluten free"), and a legend explains them. Links that open a new tab say so.
+
+**Photos and featured dishes.** Add a photo to any dish from the Media Library, with a description for screen readers kept right beside it. Tick Featured on the dishes you want to show off and the Featured dishes block lists them as cards, for a home page or a specials section. Menus without photos stay as clean text.
 
 **Your theme decides the look.** The output is clean HTML with clear class names. Basic styles come with it and can be switched off when the theme styles the menus itself.
 
@@ -28,7 +30,8 @@ Accessible Restaurant Menus does one job: it puts a restaurant's menus, hours an
 
 = Blocks =
 
-* **Restaurant menu**: one menu, with a choice of heading level.
+* **Restaurant menu**: one menu, with a choice of heading level and whether to show dish photos.
+* **Featured dishes**: the dishes marked Featured, from one menu or all of them.
 * **Menu links**: links between the menu pages, with the current one marked.
 * **Dietary legend**: what the dietary tags mean.
 * **Opening hours**: the hours, with an optional note.
@@ -37,7 +40,8 @@ Accessible Restaurant Menus does one job: it puts a restaurant's menus, hours an
 
 The same output is available as shortcodes (also WPBakery elements under "Restaurant"):
 
-* `[armenus_menu menu="dinner" heading="2" title="no"]`
+* `[armenus_menu menu="dinner" heading="2" title="no" images="yes"]`
+* `[armenus_featured menu="" limit="6" images="yes"]`
 * `[armenus_menu_links]`
 * `[armenus_menu_legend]`
 * `[armenus_hours note="yes"]`
@@ -57,6 +61,10 @@ The same output is available as shortcodes (also WPBakery elements under "Restau
 = Can I change the dietary tags? =
 
 Yes, in Menus › Settings: a short label shown beside the dish and the full name read out by screen readers. Developers can also use the `armenus_dietary_tags` filter.
+
+= How do dish photos work for screen reader users? =
+
+Each photo has a description field on the dish, filled from the photo's alt text in the Media Library when you pick it. Write what the photo shows; leave it empty when the dish name beside it says enough, and screen readers skip the photo. The photo comes after the dish's text in the page, so the name and price are read first.
 
 = Does it do online ordering or reservations? =
 
@@ -83,6 +91,14 @@ They stay in the database, so reinstalling brings them back. To delete everythin
 == Changelog ==
 
 Newest first. Dates are YYYY-MM-DD.
+
+= 0.5.0 =
+2026-12-19
+* Dish photos from the Media Library, with a description for screen readers on each dish.
+* Featured checkbox on dishes, and a Featured dishes block, shortcode and WPBakery element.
+* Restaurant menu block and shortcode: show or hide photos.
+* Menu editors can upload photos (the Media screen stays out of their sidebar).
+* Dish photos in the menu's schema.org data.
 
 = 0.4.2 =
 2026-12-19

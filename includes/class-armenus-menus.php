@@ -7,6 +7,7 @@
  * [armenus_menu menu="dinner"]        one menu (slug or ID): sections as headings, dishes as a list
  * [armenus_menu_links]                links to every menu that has a page, the current one marked
  * [armenus_menu_legend]               what the dietary letters mean
+ * [armenus_featured menu="" limit="6"] the dishes marked Featured (one menu, or all), with their photos
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -28,6 +29,7 @@ class ARMenus_Menus {
 		add_shortcode( 'armenus_menu', array( __CLASS__, 'sc_menu' ) );
 		add_shortcode( 'armenus_menu_links', array( __CLASS__, 'sc_links' ) );
 		add_shortcode( 'armenus_menu_legend', array( __CLASS__, 'sc_legend' ) );
+		add_shortcode( 'armenus_featured', array( __CLASS__, 'sc_featured' ) );
 		add_action( 'wp_footer', array( __CLASS__, 'schema' ) );
 	}
 
@@ -115,7 +117,18 @@ class ARMenus_Menus {
 		$page = (int) get_post_meta( $post->ID, self::PAGE, true );
 		$view = ( $page && 'publish' === get_post_status( $page ) && 'publish' === $post->post_status ) ? get_permalink( $page ) : '';
 		?>
-		<div id="armenus-app" data-post="<?php echo esc_attr( $post->ID ); ?>" data-view="<?php echo esc_url( $view ); ?>" data-tags="<?php echo esc_attr( wp_json_encode( $tags ) ); ?>"></div>
+		<?php
+		$images = array();
+		foreach ( self::data( $post->ID )['sections'] as $s ) {
+			foreach ( $s['items'] as $i ) {
+				if ( ! empty( $i['image'] ) && wp_attachment_is_image( $i['image'] ) ) {
+					$src                     = wp_get_attachment_image_src( $i['image'], 'thumbnail' );
+					$images[ $i['image'] ] = array( 'thumb' => $src ? $src[0] : '' );
+				}
+			}
+		}
+		?>
+		<div id="armenus-app" data-post="<?php echo esc_attr( $post->ID ); ?>" data-view="<?php echo esc_url( $view ); ?>" data-tags="<?php echo esc_attr( wp_json_encode( $tags ) ); ?>" data-images="<?php echo esc_attr( wp_json_encode( (object) $images ) ); ?>" data-media="<?php echo current_user_can( 'upload_files' ) ? '1' : '0'; ?>"></div>
 		<noscript><p><?php esc_html_e( 'The menu editor needs JavaScript.', 'accessible-restaurant-menus' ); ?></p></noscript>
 		<?php
 	}
@@ -156,6 +169,10 @@ class ARMenus_Menus {
 
 	private static function sanitize( $in ) {
 		$tags = array_keys( self::tags() );
+		$image = function ( $id ) {
+			$id = absint( $id );
+			return ( $id && wp_attachment_is_image( $id ) ) ? $id : 0;
+		};
 		$text = function ( $v ) {
 			return is_string( $v ) ? sanitize_textarea_field( $v ) : '';
 		};
@@ -178,8 +195,14 @@ class ARMenus_Menus {
 					'desc'   => $text( isset( $i['desc'] ) ? $i['desc'] : '' ),
 					'price'  => sanitize_text_field( isset( $i['price'] ) ? $i['price'] : '' ),
 					'tags'   => array_values( array_intersect( $tags, isset( $i['tags'] ) && is_array( $i['tags'] ) ? $i['tags'] : array() ) ),
-					'hidden' => ! empty( $i['hidden'] ),
+					'hidden'   => ! empty( $i['hidden'] ),
+					'featured' => ! empty( $i['featured'] ),
+					'image'    => $image( isset( $i['image'] ) ? $i['image'] : 0 ),
+					'alt'      => sanitize_text_field( isset( $i['alt'] ) ? $i['alt'] : '' ),
 				);
+				if ( ! $item['image'] ) {
+					$item['alt'] = '';
+				}
 				if ( '' !== $item['name'] || '' !== $item['desc'] ) {
 					$section['items'][] = $item;
 				}
@@ -195,6 +218,9 @@ class ARMenus_Menus {
 		$screen = get_current_screen();
 		if ( ! $screen || self::CPT !== $screen->post_type || ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
 			return;
+		}
+		if ( current_user_can( 'upload_files' ) ) {
+			wp_enqueue_media();
 		}
 		wp_enqueue_style( 'armenus-admin', ARMENUS_URL . 'assets/admin.css', array(), ARMENUS_VERSION );
 		wp_enqueue_script( 'armenus-admin', ARMENUS_URL . 'assets/admin.js', array( 'jquery-ui-sortable' ), ARMENUS_VERSION, true );
@@ -226,7 +252,8 @@ class ARMenus_Menus {
 	}
 
 	public static function sc_menu( $atts ) {
-		$atts = shortcode_atts( array( 'menu' => '', 'heading' => '2', 'title' => 'no' ), $atts, 'armenus_menu' );
+		$atts = shortcode_atts( array( 'menu' => '', 'heading' => '2', 'title' => 'no', 'images' => 'yes' ), $atts, 'armenus_menu' );
+		$show_images = 'no' !== $atts['images'];
 		$post = self::find( $atts['menu'] );
 		if ( ! $post ) {
 			return current_user_can( 'edit_pages' ) ? '<p><em>' . esc_html__( 'Menu not found.', 'accessible-restaurant-menus' ) . '</em></p>' : '';
@@ -265,24 +292,7 @@ class ARMenus_Menus {
 			if ( $items ) {
 				$html .= '<ul class="armenus-menu__items">';
 				foreach ( $items as $i ) {
-					$html .= '<li class="armenus-menu__item">';
-					// Name, then the dietary tags beside it, then the price: one line where it fits.
-					$html .= '<div class="armenus-menu__item-head"><span class="armenus-menu__name">' . esc_html( $i['name'] ) . '</span>';
-					if ( $i['tags'] ) {
-						$html .= '<ul class="armenus-menu__tags">';
-						foreach ( $i['tags'] as $t ) {
-							if ( isset( $tags[ $t ] ) ) {
-								$html .= '<li class="armenus-menu__tag armenus-menu__tag--' . esc_attr( $t ) . '"><span aria-hidden="true">' . esc_html( $tags[ $t ][0] ) . '</span>' . ARMenus_Front::sr( $tags[ $t ][1] ) . '</li>';
-							}
-						}
-						$html .= '</ul>';
-					}
-					if ( '' !== $i['price'] ) {
-						$html .= ' <span class="armenus-menu__price">' . ARMenus_Front::sr( __( 'Price:', 'accessible-restaurant-menus' ) . ' ' ) . esc_html( $i['price'] ) . '</span>';
-					}
-					$html .= '</div>';
-					$html .= self::paras( $i['desc'], 'armenus-menu__desc' );
-					$html .= '</li>';
+					$html .= self::item_html( $i, $tags, $show_images );
 				}
 				$html .= '</ul>';
 			}
@@ -291,6 +301,91 @@ class ARMenus_Menus {
 		$html .= self::paras( $data['footer'], 'armenus-menu__footer' );
 		$html .= '</div>';
 		return $html;
+	}
+
+	/** One dish: name, tags, price, description, and the photo when there is one (after the text, so it's read second). */
+	public static function item_html( $i, $tags, $show_images = true, $tag = 'li', $size = 'medium', $sizes = '(max-width: 600px) 96px, 160px' ) {
+		$i       = wp_parse_args( $i, array( 'name' => '', 'desc' => '', 'price' => '', 'tags' => array(), 'image' => 0, 'alt' => '', 'featured' => false ) );
+		$photo   = $show_images ? self::photo( $i, $size, $sizes ) : '';
+		$classes = 'armenus-menu__item' . ( $photo ? ' has-photo' : '' ) . ( $i['featured'] ? ' is-featured' : '' );
+		$html    = '<' . $tag . ' class="' . esc_attr( $classes ) . '">';
+		if ( $photo ) {
+			$html .= '<div class="armenus-menu__body">';
+		}
+		// Name, then the dietary tags beside it, then the price: one line where it fits.
+		$html .= '<div class="armenus-menu__item-head"><span class="armenus-menu__name">' . esc_html( $i['name'] ) . '</span>';
+		$html .= self::tags_html( $i['tags'], $tags );
+		if ( '' !== $i['price'] ) {
+			$html .= ' <span class="armenus-menu__price">' . ARMenus_Front::sr( __( 'Price:', 'accessible-restaurant-menus' ) . ' ' ) . esc_html( $i['price'] ) . '</span>';
+		}
+		$html .= '</div>';
+		$html .= self::paras( $i['desc'], 'armenus-menu__desc' );
+		if ( $photo ) {
+			$html .= '</div>' . $photo;
+		}
+		return $html . '</' . $tag . '>';
+	}
+
+	private static function tags_html( $keys, $tags ) {
+		$out = '';
+		foreach ( (array) $keys as $t ) {
+			if ( isset( $tags[ $t ] ) ) {
+				$out .= '<li class="armenus-menu__tag armenus-menu__tag--' . esc_attr( $t ) . '"><span aria-hidden="true">' . esc_html( $tags[ $t ][0] ) . '</span>' . ARMenus_Front::sr( $tags[ $t ][1] ) . '</li>';
+			}
+		}
+		return $out ? '<ul class="armenus-menu__tags">' . $out . '</ul>' : '';
+	}
+
+	/** The dish photo. Its alt is the description staff wrote; empty means screen readers skip it (the name is beside it). */
+	private static function photo( $i, $size = 'medium', $sizes = '(max-width: 600px) 96px, 160px' ) {
+		if ( empty( $i['image'] ) || ! wp_attachment_is_image( $i['image'] ) ) {
+			return '';
+		}
+		$img = wp_get_attachment_image(
+			$i['image'],
+			$size,
+			false,
+			array(
+				'class'   => 'armenus-menu__img',
+				'alt'     => isset( $i['alt'] ) ? $i['alt'] : '',
+				'loading' => 'lazy',
+				'sizes'   => $sizes,
+			)
+		);
+		return $img ? '<div class="armenus-menu__photo">' . $img . '</div>' : '';
+	}
+
+	/** Dishes marked Featured, from one menu or all of them, in menu order. Hidden dishes and sections are left out. */
+	public static function sc_featured( $atts ) {
+		$atts  = shortcode_atts( array( 'menu' => '', 'limit' => '6', 'images' => 'yes', 'label' => '' ), $atts, 'armenus_featured' );
+		$menus = array();
+		if ( '' !== $atts['menu'] ) {
+			$one   = self::find( $atts['menu'] );
+			$menus = $one ? array( $one ) : array();
+		} else {
+			$menus = get_posts( array( 'post_type' => self::CPT, 'numberposts' => -1, 'orderby' => array( 'menu_order' => 'ASC', 'title' => 'ASC' ) ) );
+		}
+		$limit = max( 1, (int) $atts['limit'] );
+		$tags  = self::tags();
+		$out   = array();
+		foreach ( $menus as $m ) {
+			foreach ( self::data( $m->ID )['sections'] as $sec ) {
+				if ( ! empty( $sec['hidden'] ) ) {
+					continue;
+				}
+				foreach ( $sec['items'] as $i ) {
+					if ( ! empty( $i['featured'] ) && empty( $i['hidden'] ) && count( $out ) < $limit ) {
+						$out[] = self::item_html( $i, $tags, 'no' !== $atts['images'], 'li', 'medium_large', '(max-width: 600px) 100vw, 360px' );
+					}
+				}
+			}
+		}
+		if ( ! $out ) {
+			return '';
+		}
+		ARMenus_Front::enqueue();
+		$label = '' !== $atts['label'] ? ' aria-label="' . esc_attr( $atts['label'] ) . '"' : '';
+		return '<ul class="armenus-featured"' . $label . '>' . implode( '', $out ) . '</ul>';
 	}
 
 	public static function sc_links( $atts ) {
@@ -352,6 +447,12 @@ class ARMenus_Menus {
 						'vg' => 'https://schema.org/VeganDiet',
 						'gf' => 'https://schema.org/GlutenFreeDiet',
 					);
+					if ( ! empty( $i['image'] ) ) {
+						$src = wp_get_attachment_image_url( $i['image'], 'large' );
+						if ( $src ) {
+							$item['image'] = $src;
+						}
+					}
 					$suitable = array_values( array_intersect_key( $diet, array_flip( $i['tags'] ) ) );
 					if ( $suitable ) {
 						$item['suitableForDiet'] = $suitable;
