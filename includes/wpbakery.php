@@ -73,7 +73,10 @@ function armenus_wpbakery_elements() {
 			'icon'                    => 'dashicons dashicons-list-view',
 			'category'                => $cat,
 			'show_settings_on_create' => false,
-			'params'                  => $link_loc,
+			'params'                  => array_merge(
+				$link_loc,
+				array( array( 'type' => 'dropdown', 'heading' => __( 'Style', 'accessible-restaurant-menus' ), 'param_name' => 'style', 'value' => array( __( 'As in Menus › Settings', 'accessible-restaurant-menus' ) => '', __( 'Buttons', 'accessible-restaurant-menus' ) => 'buttons', __( 'Sidebar beside the menu', 'accessible-restaurant-menus' ) => 'sidebar' ) ) )
+			),
 		)
 	);
 	vc_map(

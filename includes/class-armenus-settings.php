@@ -40,6 +40,7 @@ class ARMenus_Settings {
 				'tags'         => null,  // null: the defaults above
 				'delete_data'  => false, // delete menus and settings when the plugin is deleted
 				'print_images' => false, // dish photos on the printable menu (off saves ink)
+				'links_style'  => 'buttons', // [armenus_menu_links]: a row of buttons, or a sidebar beside the menu
 			)
 		);
 	}
@@ -94,6 +95,7 @@ class ARMenus_Settings {
 			'menus_page'  => isset( $in['menus_page'] ) ? absint( $in['menus_page'] ) : 0,
 			'delete_data' => ! empty( $in['delete_data'] ),
 			'print_images' => ! empty( $in['print_images'] ),
+			'links_style'  => isset( $in['links_style'] ) && 'sidebar' === $in['links_style'] ? 'sidebar' : 'buttons',
 			'tags'        => array(),
 		);
 		if ( ! empty( $in['tags'] ) && is_array( $in['tags'] ) ) {
@@ -162,6 +164,17 @@ class ARMenus_Settings {
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Styles', 'accessible-restaurant-menus' ); ?></th>
 						<td><label><input type="checkbox" name="<?php echo esc_attr( $name( 'styles' ) ); ?>" value="1" <?php checked( $s['styles'] ); ?>> <?php esc_html_e( 'Load basic menu styles (turn off if your theme styles the menus itself)', 'accessible-restaurant-menus' ); ?></label></td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Menu links', 'accessible-restaurant-menus' ); ?></th>
+						<td>
+							<fieldset>
+								<legend class="screen-reader-text"><?php esc_html_e( 'Menu links', 'accessible-restaurant-menus' ); ?></legend>
+								<label><input type="radio" name="<?php echo esc_attr( $name( 'links_style' ) ); ?>" value="buttons" <?php checked( 'buttons', $s['links_style'] ); ?>> <?php esc_html_e( 'A row of buttons', 'accessible-restaurant-menus' ); ?></label><br>
+								<label><input type="radio" name="<?php echo esc_attr( $name( 'links_style' ) ); ?>" value="sidebar" <?php checked( 'sidebar', $s['links_style'] ); ?>> <?php esc_html_e( 'A sidebar beside the menu, listing its sections too (a dropdown that stays at the top on phones)', 'accessible-restaurant-menus' ); ?></label>
+								<p class="description"><?php esc_html_e( 'The sidebar is used where the Menu links come before a menu on the same page; anywhere else they stay buttons.', 'accessible-restaurant-menus' ); ?></p>
+							</fieldset>
+						</td>
 					</tr>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Printable menu', 'accessible-restaurant-menus' ); ?></th>

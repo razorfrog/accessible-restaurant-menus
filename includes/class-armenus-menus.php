@@ -5,7 +5,8 @@
  * keeps in revisions, so staff can undo a change from the Revisions screen.
  *
  * [armenus_menu menu="dinner"]        one menu (slug or ID): sections as headings, dishes as a list
- * [armenus_menu_links]                links to every menu that has a page, the current one marked
+ * [armenus_menu_links]                links to every menu that has a page, the current one marked; style="sidebar"
+ *                                     puts them beside the menu that follows, with its sections (Settings sets the default)
  * [armenus_menu ... print="yes"]       adds a "Print this menu" link to the printable page (class-armenus-print.php)
  * [armenus_menu_legend]               what the dietary letters mean
  * [armenus_featured menu="" limit="6"] the dishes marked Featured (one menu, or all), with their photos
@@ -34,6 +35,7 @@ class ARMenus_Menus {
 		add_shortcode( 'armenus_menu_legend', array( __CLASS__, 'sc_legend' ) );
 		add_shortcode( 'armenus_featured', array( __CLASS__, 'sc_featured' ) );
 		add_action( 'wp_footer', array( __CLASS__, 'schema' ) );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'nav_assets_early' ) );
 		add_action( self::DATE_HOOK, array( __CLASS__, 'date_change' ) );
 		add_action( 'before_delete_post', array( __CLASS__, 'unschedule' ) );
 		add_action( 'transition_post_status', array( __CLASS__, 'status_change' ), 10, 3 );
@@ -515,12 +517,16 @@ class ARMenus_Menus {
 			$hi    = 'h' . min( 6, $h + 1 );
 		}
 		$html .= self::paras( $data['intro'], 'armenus-menu__intro' );
+		$toc   = array();
 		foreach ( self::visible( $data ) as $n => $s ) {
 			$items = $s['items'];
 			// A subsection (e.g. "Bubbles" under "Wine List") gets a heading one level down.
 			$sub   = ! empty( $s['sub'] );
 			$sh    = $sub ? 'h' . min( 6, (int) substr( $hi, 1 ) + 1 ) : $hi;
 			$id    = self::unique_id( 'menu-' . $slug . '-' . ( sanitize_title( $s['title'] ) ? sanitize_title( $s['title'] ) : $n ) );
+			if ( ! $sub ) {
+				$toc[] = array( $id, $s['title'] );
+			}
 			$html .= '<section class="armenus-menu__section' . ( $sub ? ' armenus-menu__section--sub' : '' ) . '" aria-labelledby="' . esc_attr( $id ) . '">';
 			$html .= '<' . $sh . ' class="armenus-menu__section-title" id="' . esc_attr( $id ) . '">' . esc_html( $s['title'] ) . '</' . $sh . '>';
 			$html .= self::paras( $s['note'], 'armenus-menu__section-note' );
@@ -535,8 +541,70 @@ class ARMenus_Menus {
 		}
 		$html .= self::paras( $data['footer'], 'armenus-menu__footer' );
 		$html .= '</div>';
+		// [armenus_menu_links] in sidebar style left its links for the first menu after it.
+		if ( self::$nav ) {
+			$nav       = self::$nav;
+			self::$nav = null;
+			$html      = self::nav_wrap( $nav, $toc, $html );
+		}
 		return $html;
 	}
+
+	/**
+	 * Sidebar style: the menus (with this menu's sections under the current one) in a sidebar on wide screens
+	 * and in a dropdown that stays at the top on phones, with the menu beside or below.
+	 */
+	private static function nav_wrap( $nav, $toc, $html ) {
+		$sections = '';
+		if ( count( $toc ) >= 2 ) {
+			foreach ( $toc as $t ) {
+				$sections .= '<li><a href="#' . esc_attr( $t[0] ) . '">' . esc_html( $t[1] ) . '</a></li>';
+			}
+			$sections = '<ul class="armenus-nav__sections" aria-label="' . esc_attr__( 'Sections of this menu', 'accessible-restaurant-menus' ) . '">' . $sections . '</ul>';
+		}
+		$current = '';
+		foreach ( $nav['menus'] as $m ) {
+			if ( $m['current'] ) {
+				$current = $m['title'];
+			}
+		}
+		$list  = self::links_ul( $nav['menus'], $sections );
+		$label = esc_attr( $nav['label'] );
+		self::nav_assets();
+		$out  = '<div class="armenus-layout">';
+		$out .= '<aside class="armenus-nav"><nav class="armenus-nav__menus" aria-label="' . $label . '">' . $list . '</nav></aside>';
+		$out .= '<div class="armenus-layout__main">';
+		$out .= '<details class="armenus-switch"><summary class="armenus-switch__toggle"><span class="armenus-switch__label">' . esc_html__( 'Menu:', 'accessible-restaurant-menus' ) . '</span> <span class="armenus-switch__current">' . esc_html( '' !== $current ? $current : $nav['label'] ) . '</span></summary>';
+		$out .= '<nav class="armenus-switch__list" aria-label="' . $label . '">' . $list . '</nav></details>';
+		return $out . $html . '</div></div>';
+	}
+
+	/** The sidebar style's own CSS and script. They load whatever the basic styles setting says: it needs them to work. */
+	public static function nav_assets() {
+		wp_enqueue_style( 'armenus-nav', ARMENUS_URL . 'assets/nav.css', array(), ARMENUS_VERSION );
+		wp_enqueue_script( 'armenus-nav', ARMENUS_URL . 'assets/nav.js', array(), ARMENUS_VERSION, true );
+	}
+
+	/** Load the sidebar style's CSS in the head on pages that will use it, so it doesn't arrive late. */
+	public static function nav_assets_early() {
+		$p = is_singular() ? get_post() : null;
+		if ( ! $p ) {
+			return;
+		}
+		$sc    = has_shortcode( $p->post_content, 'armenus_menu_links' ) || has_block( 'armenus/menu-links', $p );
+		$style = 'sidebar' === ARMenus_Settings::get()['links_style'] || false !== strpos( $p->post_content, 'style="sidebar"' );
+		if ( $sc && $style && self::menu_follows( $p ) ) {
+			self::nav_assets();
+		}
+	}
+
+	/** Whether the page shows a menu, so the links can go beside it. */
+	private static function menu_follows( $p ) {
+		return $p && ( has_shortcode( $p->post_content, 'armenus_menu' ) || has_block( 'armenus/menu', $p ) );
+	}
+
+	/** [armenus_menu_links] in sidebar style, waiting for the menu that follows it. */
+	private static $nav = null;
 
 	/** One dish: name, tags, price, description, and the photo when there is one (after the text, so it's read second). */
 	public static function item_html( $i, $tags, $show_images = true, $tag = 'li', $size = 'thumbnail', $sizes = '(max-width: 600px) 72px, 120px' ) {
@@ -649,26 +717,50 @@ class ARMenus_Menus {
 	}
 
 	public static function sc_links( $atts ) {
-		$atts  = shortcode_atts( array( 'label' => __( 'Menus', 'accessible-restaurant-menus' ), 'location' => '' ), $atts, 'armenus_menu_links' );
+		$atts  = shortcode_atts( array( 'label' => __( 'Menus', 'accessible-restaurant-menus' ), 'location' => '', 'style' => '' ), $atts, 'armenus_menu_links' );
+		$menus = self::linked_menus( $atts['location'] );
+		if ( ! $menus ) {
+			return '';
+		}
+		ARMenus_Front::enqueue();
+		$style = in_array( $atts['style'], array( 'buttons', 'sidebar' ), true ) ? $atts['style'] : ARMenus_Settings::get()['links_style'];
+		// Sidebar style: the menu after these links prints them beside itself, with its sections.
+		if ( 'sidebar' === $style && self::menu_follows( get_post() ) ) {
+			self::$nav = array( 'menus' => $menus, 'label' => $atts['label'] );
+			return '';
+		}
+		return '<nav class="armenus-menu-links" aria-label="' . esc_attr( $atts['label'] ) . '">' . self::links_ul( $menus ) . '</nav>';
+	}
+
+	/** The menus that have a published page, in menu order (location="oakland" only that location's, "main" the main one's). */
+	private static function linked_menus( $location ) {
 		$menus = get_posts( array( 'post_type' => self::CPT, 'numberposts' => -1, 'orderby' => array( 'menu_order' => 'ASC', 'title' => 'ASC' ) ) );
 		$here  = get_queried_object_id();
-		$items = '';
+		$out   = array();
 		foreach ( $menus as $m ) {
 			$page = (int) get_post_meta( $m->ID, self::PAGE, true );
 			if ( ! $page || 'publish' !== get_post_status( $page ) ) {
 				continue;
 			}
-			// location="oakland" lists only that location's menus; location="main" only the main one's.
-			if ( '' !== $atts['location'] && self::location( $m->ID ) !== ( 'main' === $atts['location'] ? '' : sanitize_key( $atts['location'] ) ) ) {
+			if ( '' !== $location && self::location( $m->ID ) !== ( 'main' === $location ? '' : sanitize_key( $location ) ) ) {
 				continue;
 			}
-			$current = $page === $here ? ' aria-current="page"' : '';
-			$items  .= '<li class="armenus-menu-links__item"><a href="' . esc_url( get_permalink( $page ) ) . '"' . $current . '>' . esc_html( get_the_title( $m ) ) . '</a></li>';
+			$out[] = array(
+				'url'     => get_permalink( $page ),
+				'title'   => get_the_title( $m ),
+				'current' => $page === $here,
+			);
 		}
-		if ( $items ) {
-			ARMenus_Front::enqueue();
+		return $out;
+	}
+
+	/** The list of menu links; $sections (a list) goes under the current menu. */
+	private static function links_ul( $menus, $sections = '' ) {
+		$items = '';
+		foreach ( $menus as $m ) {
+			$items .= '<li class="armenus-menu-links__item"><a href="' . esc_url( $m['url'] ) . '"' . ( $m['current'] ? ' aria-current="page"' : '' ) . '>' . esc_html( $m['title'] ) . '</a>' . ( $m['current'] ? $sections : '' ) . '</li>';
 		}
-		return $items ? '<nav class="armenus-menu-links" aria-label="' . esc_attr( $atts['label'] ) . '"><ul>' . $items . '</ul></nav>' : '';
+		return '<ul>' . $items . '</ul>';
 	}
 
 	public static function sc_legend() {

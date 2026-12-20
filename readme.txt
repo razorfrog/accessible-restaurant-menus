@@ -4,7 +4,7 @@ Tags: restaurant, menu, food menu, accessibility, elementor
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.9.4
+Stable tag: 0.9.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -147,6 +147,10 @@ Turn off the basic styles in Menus › Settings and style the classes in your th
 == Changelog ==
 
 Newest first. Dates are YYYY-MM-DD.
+
+= 0.9.5 =
+2026-12-20
+* Menu links can be a sidebar: in Menus › Settings (or style="sidebar" on the shortcode), the links become a sidebar beside the menu that follows them, listing that menu's sections under it and marking the one being read, and a dropdown that stays at the top of the screen on phones. Jumps to a section land below a sticky header (themes set --armenus-nav-top). Its CSS and script load only on pages that use it.
 
 = 0.9.4 =
 2026-12-20

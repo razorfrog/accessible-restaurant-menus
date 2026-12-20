@@ -51,7 +51,7 @@ Screen reader text uses the always-loaded `.armenus-sr` rule, so it works on the
 |---|---|
 | `[armenus_menu menu="dinner" heading="2" title="no"]` | The menu: each section a `<section>` with an `h2` (or `heading`), items in a `<ul>`, the price with a hidden "Price:", dietary tags as short letters plus the full name for screen readers. Hidden items and sections are left out. |
 | `[armenus_featured menu="" limit="6" images="yes"]` | Dishes marked Featured (one menu or all, in menu order) as a `<ul class="armenus-featured">` of the same item markup, with a larger photo. |
-| `[armenus_menu_links]` | `<nav aria-label="Menus">` linking every menu that has a page, `aria-current="page"` on this one. |
+| `[armenus_menu_links style=""]` | `<nav aria-label="Menus">` linking every menu that has a page, `aria-current="page"` on this one. `style="sidebar"` (or the Menu links setting) moves the links into a sidebar beside the `[armenus_menu]` that follows on the page, with that menu's sections, and a sticky dropdown on phones (`assets/nav.css`, `assets/nav.js`; themes style it with the custom properties listed at the top of `nav.css`). |
 | `[armenus_menu_legend]` | What the dietary letters mean. |
 | `[armenus_hours note="yes"]` | Hours as a `<dl>`, then the note. |
 | `[armenus_link type="reserve" text="Reserve" class="theme-button"]` | A link from Hours & details. Outside links open in a new tab and say so to screen readers. Prints nothing when the link is empty. |
