@@ -4,7 +4,8 @@
  *   --armenus-nav-top     height of a sticky site header, so the nav stays below it (default 0)
  *   --armenus-nav-bg      page background, behind the phone dropdown while it sticks (default #fff)
  *   --armenus-nav-field   dropdown button and list background (default #fff)
- *   --armenus-accent      borders and the current-item bar (default currentColor)
+ *   --armenus-accent      the dropdown's border (default currentColor)
+ *   --armenus-bar         the bar beside the current menu and section, and beside the sections (default the accent)
  *   --armenus-accent-text the current menu and section (default inherit; check its contrast)
  */
 .armenus-nav { display: none; }
@@ -28,7 +29,7 @@ p:has(> br:only-child):has(+ .armenus-layout) { display: none; }
 .armenus-switch__label { font-weight: 400; }
 .armenus-switch__list { position: absolute; left: 0; right: 0; top: calc(100% - .5rem); max-height: calc(100vh - var(--armenus-nav-top, 0px) - 6rem); overflow-y: auto; padding: .4rem 0; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 6px; background: var(--armenus-nav-field, #fff); box-shadow: 0 8px 24px rgba(0, 0, 0, .15); }
 .armenus-switch__list a { padding: .65rem 1rem; }
-.armenus-nav__sections { margin: 0 0 .5rem 1rem; border-left: 2px solid var(--armenus-accent, currentColor); }
+.armenus-layout .armenus-nav__sections { margin: 0 0 .5rem 1rem; border-left: 2px solid var(--armenus-bar, var(--armenus-accent, currentColor)); }
 .armenus-switch .armenus-nav__sections a { padding: .45rem .9rem; font-size: .9em; }
 
 /* Wider screens: a sidebar that stays in view beside the menu. */
@@ -38,8 +39,8 @@ p:has(> br:only-child):has(+ .armenus-layout) { display: none; }
 	.armenus-nav { display: block; position: sticky; top: calc(var(--armenus-nav-top, 0px) + 1.5rem); max-height: calc(100vh - var(--armenus-nav-top, 0px) - 3rem); overflow-y: auto; }
 	.armenus-nav a { padding: .45rem .85rem; border-left: 3px solid transparent; font-weight: 700; }
 	.armenus-nav a[aria-current="page"],
-	.armenus-nav__sections a.is-current { border-left-color: var(--armenus-accent, currentColor); }
-	.armenus-nav__sections { margin: .15rem 0 .6rem .85rem; border-left: 0; }
+	.armenus-nav__sections a.is-current { border-left-color: var(--armenus-bar, var(--armenus-accent, currentColor)); }
+	.armenus-layout .armenus-nav .armenus-nav__sections { margin: .15rem 0 .6rem .85rem; border-left: 0; }
 	.armenus-nav .armenus-nav__sections a { padding: .3rem .85rem; font-size: .9em; font-weight: 400; }
 	.armenus-nav .armenus-nav__sections a.is-current { font-weight: 700; }
 }
