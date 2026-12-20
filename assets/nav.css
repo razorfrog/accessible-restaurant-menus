@@ -8,6 +8,8 @@
  *   --armenus-accent-text the current menu and section (default inherit; check its contrast)
  */
 .armenus-nav { display: none; }
+/* The links shortcode prints nothing here, and wpautop leaves its line break in a paragraph of its own. */
+p:has(> br:only-child):has(+ .armenus-layout) { display: none; }
 .armenus-layout ul { list-style: none; margin: 0; padding: 0; }
 .armenus-layout li { margin: 0; }
 .armenus-nav a,
