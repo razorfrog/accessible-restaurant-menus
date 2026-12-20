@@ -19,6 +19,7 @@ class ARMenus_Menus {
 	const META = 'armenus_data';
 	const PAGE = 'armenus_page';
 	const LOCATION = 'armenus_location';
+	const DATE_HOOK = 'armenus_menu_date_change';
 
 	/** Menus printed on this page, for the JSON-LD in the footer. */
 	private static $printed = array();
@@ -33,6 +34,10 @@ class ARMenus_Menus {
 		add_shortcode( 'armenus_menu_legend', array( __CLASS__, 'sc_legend' ) );
 		add_shortcode( 'armenus_featured', array( __CLASS__, 'sc_featured' ) );
 		add_action( 'wp_footer', array( __CLASS__, 'schema' ) );
+		add_action( self::DATE_HOOK, array( __CLASS__, 'date_change' ) );
+		add_action( 'before_delete_post', array( __CLASS__, 'unschedule' ) );
+		add_action( 'transition_post_status', array( __CLASS__, 'status_change' ), 10, 3 );
+		add_action( 'admin_init', array( __CLASS__, 'schedule_all_once' ) );
 	}
 
 	/** Dietary tags: key => array( short label shown, full name read out ). Set in Menus › Settings; the armenus_dietary_tags filter runs last. */
@@ -235,6 +240,106 @@ class ARMenus_Menus {
 		if ( isset( $_POST['armenus_location'] ) ) {
 			update_post_meta( $post_id, self::LOCATION, sanitize_key( wp_unslash( $_POST['armenus_location'] ) ) );
 		}
+		self::schedule( $post_id );
+	}
+
+	/* ------------------------------------------------------------------ dated sections and page caches */
+
+	/**
+	 * A section with dates appears and disappears at midnight (site time) without anyone saving, so a
+	 * cached copy of the page would keep showing yesterday's menu. Schedule a cache clear for each
+	 * upcoming start (its day) and end (the day after), replacing what was scheduled before.
+	 */
+	public static function schedule( $post_id ) {
+		self::unschedule( $post_id );
+		if ( 'publish' !== get_post_status( $post_id ) ) {
+			return;
+		}
+		$days = array();
+		foreach ( self::data( $post_id )['sections'] as $sec ) {
+			if ( ! empty( $sec['from'] ) ) {
+				$days[] = $sec['from'];
+			}
+			if ( ! empty( $sec['until'] ) ) {
+				$days[] = gmdate( 'Y-m-d', strtotime( $sec['until'] . ' +1 day' ) );
+			}
+		}
+		$now = time();
+		foreach ( array_unique( $days ) as $day ) {
+			$at = date_create_immutable( $day . ' 00:00:30', wp_timezone() );
+			if ( $at && $at->getTimestamp() > $now ) {
+				wp_schedule_single_event( $at->getTimestamp(), self::DATE_HOOK, array( (int) $post_id, $day ) );
+			}
+		}
+	}
+
+	/** Published, unpublished or trashed (also from Quick Edit): schedule again, or drop the schedule. */
+	public static function status_change( $new_status, $old_status, $post ) {
+		if ( self::CPT === $post->post_type && $new_status !== $old_status ) {
+			self::schedule( $post->ID );
+		}
+	}
+
+	/** Menus saved before this version (or while the plugin was off) get their schedule once. */
+	public static function schedule_all_once() {
+		if ( get_option( 'armenus_dates_scheduled' ) === ARMENUS_VERSION ) {
+			return;
+		}
+		foreach ( get_posts( array( 'post_type' => self::CPT, 'numberposts' => -1, 'fields' => 'ids' ) ) as $id ) {
+			self::schedule( $id );
+		}
+		update_option( 'armenus_dates_scheduled', ARMENUS_VERSION, false );
+	}
+
+	/** On deactivation: drop every scheduled cache clear (they come back when it's active again). */
+	public static function deactivate() {
+		wp_unschedule_hook( self::DATE_HOOK );
+		delete_option( 'armenus_dates_scheduled' );
+	}
+
+	public static function unschedule( $post_id ) {
+		if ( self::CPT !== get_post_type( $post_id ) ) {
+			return;
+		}
+		$crons = _get_cron_array();
+		foreach ( is_array( $crons ) ? $crons : array() as $time => $hooks ) {
+			if ( empty( $hooks[ self::DATE_HOOK ] ) ) {
+				continue;
+			}
+			foreach ( $hooks[ self::DATE_HOOK ] as $event ) {
+				if ( isset( $event['args'][0] ) && (int) $event['args'][0] === (int) $post_id ) {
+					wp_unschedule_event( $time, self::DATE_HOOK, $event['args'] );
+				}
+			}
+		}
+	}
+
+	/**
+	 * A dated section just started or ended: clear page caches. The menu can sit on any page (and the
+	 * Featured dishes block on the home page), so the whole site cache is cleared, through whichever
+	 * cache plugin is there. Hook armenus_menu_dates_changed to clear another cache (a CDN, say).
+	 */
+	public static function date_change( $post_id ) {
+		$page = (int) get_post_meta( $post_id, self::PAGE, true );
+		if ( $page ) {
+			clean_post_cache( $page );
+		}
+		do_action( 'rt_nginx_helper_purge_all' ); // Nginx Helper (GridPane and others).
+		if ( function_exists( 'rocket_clean_domain' ) ) {
+			rocket_clean_domain();
+		}
+		if ( function_exists( 'w3tc_flush_all' ) ) {
+			w3tc_flush_all();
+		}
+		if ( function_exists( 'wp_cache_clear_cache' ) ) {
+			wp_cache_clear_cache(); // WP Super Cache.
+		}
+		do_action( 'litespeed_purge_all' );
+		if ( function_exists( 'sg_cachepress_purge_cache' ) ) {
+			sg_cachepress_purge_cache();
+		}
+		do_action( 'breeze_clear_all_cache' );
+		do_action( 'armenus_menu_dates_changed', (int) $post_id, $page );
 	}
 
 	private static function sanitize( $in ) {

@@ -301,7 +301,8 @@
 		} else {
 			col = { section: 0, dish: 1, description: 2, price: 3, tags: 4 };
 		}
-		function get(r, name) { return col[name] === undefined ? '' : (r[col[name]] || '').trim(); }
+		// Undo the ' our export puts before a cell that would otherwise be read as a formula.
+		function get(r, name) { var v = col[name] === undefined ? '' : (r[col[name]] || '').trim(); return /^'[=+\-@]/.test(v) ? v.slice(1) : v; }
 		var dishes = 0;
 		rows.forEach(function (r) {
 			var sec = get(r, 'section');
@@ -323,7 +324,8 @@
 		});
 		return { sections: out, dishes: dishes, unknown: Object.keys(unknown) };
 	}
-	function csvCell(v) { v = String(v == null ? '' : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+	// A cell starting with = + - @ (or a tab or return) would open in Excel or Sheets as a formula: start it with ' instead.
+	function csvCell(v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) { v = "'" + v; } return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 	function exportCsv() {
 		var d = collect(), head = ['Section', 'Dish', 'Description', 'Price', 'Price label'], max = 0;
 		d.sections.forEach(function (s) { s.items.forEach(function (i) { max = Math.max(max, (i.more || []).length); }); });

@@ -6,6 +6,10 @@
  */
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
+// Scheduled cache clears for dated sections always go.
+wp_unschedule_hook( 'armenus_menu_date_change' );
+delete_option( 'armenus_dates_scheduled' );
+
 $armenus_settings = get_option( 'armenus_settings', array() );
 if ( empty( $armenus_settings['delete_data'] ) ) {
 	return;

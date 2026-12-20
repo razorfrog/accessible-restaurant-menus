@@ -240,15 +240,11 @@ class ARMenus_Details {
 			}
 			if ( '__new' === $key ) {
 				$fields = self::sanitize_fields( $loc );
-				$slug   = sanitize_title( $fields['label'] );
-				if ( '' === $slug ) {
+				if ( '' === $fields['label'] ) {
 					add_settings_error( self::LOCATIONS, 'armenus-no-name', __( 'Give the new location a name.', 'accessible-restaurant-menus' ) );
 					continue;
 				}
-				$base = $slug;
-				for ( $n = 2; isset( $all[ $slug ] ); $n++ ) {
-					$slug = $base . '-' . $n;
-				}
+				$slug = self::new_slug( $fields['label'], $all );
 				$all[ $slug ] = $fields;
 				$last         = $all;
 				// Back on the screen, show the location just added.
@@ -282,6 +278,23 @@ class ARMenus_Details {
 		}
 		$last = $all;
 		return $all;
+	}
+
+	/**
+	 * A short name for a new location, for shortcodes and the tab's address: plain a-z, 0-9 and dashes
+	 * (a name in another script becomes location, location-2...), never "new" or "main" (the add tab
+	 * and the main location in [armenus_menu_links]), and not one already used.
+	 */
+	private static function new_slug( $label, $all ) {
+		$slug = sanitize_title( remove_accents( $label ) );
+		if ( '' === $slug || ! preg_match( '/^[a-z0-9-]+$/', $slug ) ) {
+			$slug = 'location';
+		}
+		$base = $slug;
+		for ( $n = 2; isset( $all[ $slug ] ) || in_array( $slug, array( 'new', 'main' ), true ); $n++ ) {
+			$slug = $base . '-' . $n;
+		}
+		return $slug;
 	}
 
 	private static function sanitize_fields( $in ) {
