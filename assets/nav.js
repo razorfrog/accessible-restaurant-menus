@@ -59,10 +59,14 @@
 	var ticking = false;
 	var mark = function () {
 		ticking = false;
+		// The heading closest above the reading line (menus that flow in columns have several above it).
 		var cur = pairs[0];
+		var best = -Infinity;
 		var line = top() + 120;
 		pairs.forEach(function (p) {
-			if (p[0].getBoundingClientRect().top < line) {
+			var t = p[0].getBoundingClientRect().top;
+			if (t < line && t > best) {
+				best = t;
 				cur = p;
 			}
 		});
