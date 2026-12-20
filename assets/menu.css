@@ -45,7 +45,7 @@
 /* Featured dishes: cards with the photo on top. */
 .armenus-featured { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 1.5rem; }
 .armenus-featured > .armenus-menu__item { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; }
-.armenus-featured > .armenus-menu__item.has-photo { display: flex; }
+.armenus-featured > .armenus-menu__item.has-photo { display: flex; align-items: stretch; }
 .armenus-featured .armenus-menu__photo { order: -1; margin: 0 0 .75rem; }
 .armenus-featured .armenus-menu__img { aspect-ratio: 4 / 3; }
 .armenus-featured .armenus-menu__desc { margin-top: .35em; }

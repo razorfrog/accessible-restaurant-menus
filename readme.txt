@@ -4,7 +4,7 @@ Tags: restaurant, menu, food menu, accessibility, elementor
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.9.1
+Stable tag: 0.9.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -128,23 +128,28 @@ Turn off the basic styles in Menus › Settings and style the classes in your th
 
 == Screenshots ==
 
-1. A menu on the site with the basic styles: sections, dietary tags and prices.
+1. A menu on the site with the basic styles: photos, dietary tags, prices and a dish marked sold out.
 2. The menu editor: long menus open folded, with a Jump to list.
-3. Editing a section's dishes.
-4. The Restaurant menu block in the block editor.
-5. Hours & details: hours, address and outside links in one place.
-6. Settings: dietary tags, styles, staff access and uninstall.
-7. What a Menu editor sees in wp-admin.
+3. Editing dishes: a photo with its description for screen readers, Featured and Sold out today.
+4. Glass and bottle prices, and a specials section that shows only between two dates.
+5. The Featured dishes block.
+6. The printable menu.
+7. Importing dishes from a spreadsheet.
+8. Hours & details, with a tab for each location.
+9. The Restaurant menu block in the block editor.
+10. What a Menu editor sees in wp-admin.
+11. Settings: dietary tags, styles, staff access and uninstall.
 
 == Changelog ==
 
 Newest first. Dates are YYYY-MM-DD.
 
-= 0.9.1 =
+= 0.9.2 =
 2026-12-19
 * "Sold out today" on each dish: the menu shows it crossed out and marked "Sold out" until midnight (site time), then it clears itself. Sold-out dishes are left out of Featured dishes.
 * Saving a menu now clears the page cache, so changes show straight away on cached sites. Other caches can hook the new armenus_menu_caches_cleared action.
 * The menu editor can be translated (it used to be English only).
+* Featured dishes: a dish with a short description keeps its price at the right of the card.
 
 = 0.8.2 =
 2026-12-19
