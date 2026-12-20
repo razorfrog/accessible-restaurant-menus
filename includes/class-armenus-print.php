@@ -53,7 +53,7 @@ class ARMenus_Print {
 		if ( ! $post ) {
 			return; // Not a published menu: WordPress carries on with the normal page.
 		}
-		$d     = ARMenus_Details::get();
+		$d     = ARMenus_Details::get( ARMenus_Menus::location( $post->ID ) );
 		$data  = ARMenus_Menus::data( $post->ID );
 		$tags  = ARMenus_Menus::tags();
 		$photo = ARMenus_Settings::get()['print_images'];
@@ -73,7 +73,7 @@ class ARMenus_Print {
 		}
 		$city    = trim( $d['city'] . ', ' . $d['region'] . ' ' . $d['postcode'], ', ' );
 		$address = trim( $d['street'] . ', ' . $city, ', ' );
-		$contact = array_filter( array( $address, $d['phone'] ) );
+		$contact = array_filter( array( '' !== $d['slug'] ? $d['label'] : '', $address, $d['phone'] ) );
 		$updated = date_i18n( get_option( 'date_format' ), get_post_modified_time( 'U', false, $post ) );
 		$title   = get_the_title( $post );
 		$menu_html = ARMenus_Menus::sc_menu(
@@ -120,7 +120,7 @@ class ARMenus_Print {
 		<?php endif; ?>
 		<?php if ( ! empty( $d['hours'] ) ) : ?>
 		<h2 class="armenus-print__hours-title"><?php esc_html_e( 'Hours', 'accessible-restaurant-menus' ); ?></h2>
-		<?php echo ARMenus_Details::sc_hours( array( 'note' => 'yes' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?>
+		<?php echo ARMenus_Details::sc_hours( array( 'note' => 'yes', 'location' => $d['slug'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?>
 		<?php endif; ?>
 		<p class="armenus-print__updated">
 		<?php

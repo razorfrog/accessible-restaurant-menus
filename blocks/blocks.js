@@ -8,6 +8,27 @@
 	var data = window.armenusBlocks || { menus: [], newMenu: '' };
 	var domain = 'accessible-restaurant-menus';
 
+	// A location picker, shown only once Hours & details has more than one location.
+	function locationControl( props, label, help, all ) {
+		var locs = data.locations || [];
+		if ( locs.length < 2 ) {
+			return null;
+		}
+		if ( all ) {
+			// Menu links: '' lists every menu, so the main location is named "main".
+			locs = [ { value: '', label: __( 'All locations', domain ) } ].concat( locs.map( function ( l ) {
+				return { value: l.value || 'main', label: l.label };
+			} ) );
+		}
+		return el( c.SelectControl, {
+			label: label,
+			help: help,
+			value: props.attributes.location,
+			options: locs,
+			onChange: function ( v ) { props.setAttributes( { location: v } ); }
+		} );
+	}
+
 	function preview( name, attrs, empty ) {
 		return el( SSR, {
 			block: name,
@@ -125,7 +146,8 @@
 							help: __( 'Leave empty for "Menus".', domain ),
 							value: props.attributes.label,
 							onChange: function ( v ) { props.setAttributes( { label: v } ); }
-						} )
+						} ),
+						locationControl( props, __( 'Location', domain ), __( 'List only one location\'s menus.', domain ), true )
 					)
 				),
 				preview( 'armenus/menu-links', props.attributes, __( 'Menu links appear once menus are linked to their pages (the Menu page box on each menu).', domain ) )
@@ -160,7 +182,8 @@
 							label: __( 'Show the note under the hours', domain ),
 							checked: props.attributes.showNote,
 							onChange: function ( v ) { props.setAttributes( { showNote: v } ); }
-						} )
+						} ),
+						locationControl( props, __( 'Location', domain ) )
 					)
 				),
 				preview( 'armenus/hours', props.attributes, __( 'Add the hours under Menus › Hours & details.', domain ) )

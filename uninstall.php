@@ -26,4 +26,5 @@ foreach ( $armenus_ids as $armenus_id ) {
 	wp_delete_post( $armenus_id, true ); // Revisions and post meta go with it.
 }
 delete_option( 'armenus_details' );
+delete_option( 'armenus_locations' );
 delete_option( 'armenus_settings' );

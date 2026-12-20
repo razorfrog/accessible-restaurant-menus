@@ -21,6 +21,20 @@ function armenus_wpbakery_elements() {
 	}
 	$cat = __( 'Restaurant', 'accessible-restaurant-menus' );
 
+	// A Location setting on the hours, link and detail elements once there's more than one location.
+	$loc_param = array();
+	$link_loc  = array();
+	if ( count( ARMenus_Details::locations() ) > 1 ) {
+		$choices = array();
+		$all     = array( __( 'All locations', 'accessible-restaurant-menus' ) => '' );
+		foreach ( ARMenus_Details::locations() as $slug => $label ) {
+			$choices[ $label ] = (string) $slug;
+			$all[ $label ]     = '' === $slug ? 'main' : $slug;
+		}
+		$loc_param = array( array( 'type' => 'dropdown', 'heading' => __( 'Location', 'accessible-restaurant-menus' ), 'param_name' => 'location', 'value' => $choices, 'admin_label' => true ) );
+		$link_loc  = array( array( 'type' => 'dropdown', 'heading' => __( 'Location', 'accessible-restaurant-menus' ), 'param_name' => 'location', 'value' => $all, 'admin_label' => true ) );
+	}
+
 	vc_map(
 		array(
 			'name'        => __( 'Restaurant menu', 'accessible-restaurant-menus' ),
@@ -59,7 +73,7 @@ function armenus_wpbakery_elements() {
 			'icon'                    => 'dashicons dashicons-list-view',
 			'category'                => $cat,
 			'show_settings_on_create' => false,
-			'params'                  => array(),
+			'params'                  => $link_loc,
 		)
 	);
 	vc_map(
@@ -79,9 +93,9 @@ function armenus_wpbakery_elements() {
 			'base'        => 'armenus_hours',
 			'icon'        => 'dashicons dashicons-clock',
 			'category'    => $cat,
-			'params'      => array(
+			'params'      => array_merge( array(
 				array( 'type' => 'dropdown', 'heading' => __( 'Show the note under the hours', 'accessible-restaurant-menus' ), 'param_name' => 'note', 'value' => array( __( 'Yes', 'accessible-restaurant-menus' ) => 'yes', __( 'No', 'accessible-restaurant-menus' ) => 'no' ) ),
-			),
+			), $loc_param ),
 		)
 	);
 	vc_map(
@@ -91,11 +105,11 @@ function armenus_wpbakery_elements() {
 			'base'        => 'armenus_link',
 			'icon'        => 'dashicons dashicons-admin-links',
 			'category'    => $cat,
-			'params'      => array(
+			'params'      => array_merge( array(
 				array( 'type' => 'dropdown', 'heading' => __( 'Link', 'accessible-restaurant-menus' ), 'param_name' => 'type', 'value' => $links, 'admin_label' => true ),
 				array( 'type' => 'textfield', 'heading' => __( 'Text', 'accessible-restaurant-menus' ), 'param_name' => 'text', 'admin_label' => true ),
 				array( 'type' => 'textfield', 'heading' => __( 'CSS class', 'accessible-restaurant-menus' ), 'param_name' => 'class', 'description' => __( 'theme-button makes it a button.', 'accessible-restaurant-menus' ) ),
-			),
+			), $loc_param ),
 		)
 	);
 	vc_map(
@@ -105,7 +119,7 @@ function armenus_wpbakery_elements() {
 			'base'        => 'armenus_info',
 			'icon'        => 'dashicons dashicons-location',
 			'category'    => $cat,
-			'params'      => array(
+			'params'      => array_merge( array(
 				array(
 					'type'        => 'dropdown',
 					'heading'     => __( 'Detail', 'accessible-restaurant-menus' ),
@@ -119,7 +133,7 @@ function armenus_wpbakery_elements() {
 						__( 'Name', 'accessible-restaurant-menus' ) => 'name',
 					),
 				),
-			),
+			), $loc_param ),
 		)
 	);
 }

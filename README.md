@@ -93,3 +93,18 @@ the menu's page. Its CSS is `assets/print.css`. Normal menu pages also get a sma
 - Spreadsheet import and CSV export run in the browser (`assets/admin.js`), filling the editor; nothing is
   saved until the menu is.
 - Elementor widgets are in `includes/elementor.php` (loaded on `elementor/widgets/register` only).
+
+## Locations (0.8.0)
+
+- Main location: option `armenus_details`, as before. Other locations: option `armenus_locations`, `slug => fields`
+  (label, name, street, city, region, postcode, phone, phone_tel, email, hours, hours_note, links). Both save from
+  Menus › Hours & details, one tab per location (`&loc=<slug>`, `&loc=new` to add one).
+- `ARMenus_Details::get( $slug )` returns a location's details. Another location takes the main name (if its own is
+  empty), cuisine and price range, and the main links it leaves empty, except the map.
+- Each menu stores its location in post meta `armenus_location` ('' is the main one). A deleted location's menus fall
+  back to the main location.
+- The menu schema adds a Restaurant node, with that location's address, phone and hours, for menus at another location.
+  The main location's Restaurant node still comes from Rank Math.
+- `location` attribute: `[armenus_hours]`, `[armenus_link]`, `[armenus_info]` (slug, '' for main) and
+  `[armenus_menu_links]` ('' lists all, `main` only the main location's menus). The pickers in blocks, WPBakery and
+  Elementor appear only once there's a second location.

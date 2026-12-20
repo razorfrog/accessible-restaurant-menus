@@ -174,8 +174,21 @@ function armenus_elementor_widgets( $widgets ) {
 		public function get_icon() {
 			return 'eicon-bullet-list';
 		}
+		protected function register_controls() {
+			$opts = array( '' => __( 'All locations', 'accessible-restaurant-menus' ) );
+			foreach ( ARMenus_Details::locations() as $slug => $label ) {
+				$opts[ '' === $slug ? 'main' : $slug ] = $label;
+			}
+			if ( count( $opts ) < 3 ) {
+				return;
+			}
+			$this->start_controls_section( 'links_section', array( 'label' => __( 'Menu links', 'accessible-restaurant-menus' ) ) );
+			$this->add_control( 'location', array( 'label' => __( 'Location', 'accessible-restaurant-menus' ), 'type' => \Elementor\Controls_Manager::SELECT, 'options' => $opts, 'default' => '' ) );
+			$this->end_controls_section();
+		}
 		protected function render() {
-			$this->out( ARMenus_Menus::sc_links( array() ) );
+			$s = $this->get_settings_for_display();
+			$this->out( ARMenus_Menus::sc_links( array( 'location' => isset( $s['location'] ) ? (string) $s['location'] : '' ) ) );
 		}
 	}
 
@@ -207,11 +220,15 @@ function armenus_elementor_widgets( $widgets ) {
 		protected function register_controls() {
 			$this->start_controls_section( 'hours_section', array( 'label' => __( 'Opening hours', 'accessible-restaurant-menus' ) ) );
 			$this->switch_control( 'note', __( 'Show the note under the hours', 'accessible-restaurant-menus' ), true );
+			$locs = ARMenus_Details::locations();
+			if ( count( $locs ) > 1 ) {
+				$this->add_control( 'location', array( 'label' => __( 'Location', 'accessible-restaurant-menus' ), 'type' => \Elementor\Controls_Manager::SELECT, 'options' => $locs, 'default' => '' ) );
+			}
 			$this->end_controls_section();
 		}
 		protected function render() {
 			$s = $this->get_settings_for_display();
-			$this->out( ARMenus_Details::sc_hours( array( 'note' => 'yes' === $s['note'] ? 'yes' : 'no' ) ) );
+			$this->out( ARMenus_Details::sc_hours( array( 'note' => 'yes' === $s['note'] ? 'yes' : 'no', 'location' => isset( $s['location'] ) ? (string) $s['location'] : '' ) ) );
 		}
 	}
 

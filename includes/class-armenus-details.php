@@ -3,18 +3,26 @@
  * Restaurant details: one settings screen (Menus › Hours & details) for the name, address, phone, email,
  * hours and outside links, read by shortcodes so the header, footer, hours page and schema agree.
  *
- * [armenus_info field="address"]      one field (name, street, city, region, postcode, address,
+ * [armenus_info field="address" location=""]      one field (name, street, city, region, postcode, address,
  *                                      address_lines, phone, email, hours_note; the address links to
  *                                      the Map link and the phone to tel:, unless link="no")
  * [armenus_hours]                      the opening hours as a description list
  * [armenus_link type="reserve" text="Reserve a table"]   a link from the Links list, with a new-tab notice
+ *
+ * More than one location: the main details are the first location, and Hours & details has a tab for
+ * each other one (option armenus_locations, slug => fields). Each shortcode takes location="<slug>".
+ * A location's empty links fall back to the main location's, except the map link.
  */
 
 defined( 'ABSPATH' ) || exit;
 
 class ARMenus_Details {
 
-	const OPTION = 'armenus_details';
+	const OPTION    = 'armenus_details';
+	const LOCATIONS = 'armenus_locations';
+
+	/** Fields every location has. */
+	const FIELDS = array( 'label', 'name', 'street', 'city', 'region', 'postcode', 'phone', 'phone_tel', 'email', 'hours', 'hours_note', 'links' );
 
 	/** The outside links a restaurant usually has. Label => key. */
 	public static function link_types() {
@@ -89,12 +97,56 @@ class ARMenus_Details {
 		return $data;
 	}
 
-	public static function get() {
-		$d = get_option( self::OPTION, array() );
-		$d = is_array( $d ) ? $d : array();
+	/** The other locations as saved: slug => fields. */
+	public static function extra() {
+		$all = get_option( self::LOCATIONS, array() );
+		return is_array( $all ) ? $all : array();
+	}
+
+	/** Every location for a dropdown: '' (the main one) first, then slug => name. */
+	public static function locations() {
+		$main = self::get();
+		$out  = array( '' => '' !== $main['label'] ? $main['label'] : __( 'Main location', 'accessible-restaurant-menus' ) );
+		foreach ( self::extra() as $slug => $l ) {
+			$out[ $slug ] = isset( $l['label'] ) ? $l['label'] : $slug;
+		}
+		return $out;
+	}
+
+	/**
+	 * One location's details: the main one for '' or an unknown slug. Another location takes the main
+	 * name, cuisine and price range, and the main links it leaves empty (not the map).
+	 */
+	public static function get( $loc = '' ) {
+		$d    = get_option( self::OPTION, array() );
+		$d    = is_array( $d ) ? $d : array();
+		$main = self::with_defaults( $d );
+		$all  = self::extra();
+		$loc  = (string) $loc;
+		if ( '' === $loc || ! isset( $all[ $loc ] ) ) {
+			$main['slug'] = '';
+			return $main;
+		}
+		$l = self::with_defaults( $all[ $loc ] );
+		if ( '' === $l['name'] ) {
+			$l['name'] = $main['name'];
+		}
+		$l['cuisine'] = $main['cuisine'];
+		$l['price']   = $main['price'];
+		foreach ( $main['links'] as $type => $url ) {
+			if ( 'map' !== $type && empty( $l['links'][ $type ] ) ) {
+				$l['links'][ $type ] = $url;
+			}
+		}
+		$l['slug'] = $loc;
+		return $l;
+	}
+
+	private static function with_defaults( $d ) {
 		return wp_parse_args(
 			$d,
 			array(
+				'label'      => '',
 				'name'       => get_bloginfo( 'name' ),
 				'street'     => '',
 				'city'       => '',
@@ -112,8 +164,8 @@ class ARMenus_Details {
 		);
 	}
 
-	public static function link( $type ) {
-		$d = self::get();
+	public static function link( $type, $loc = '' ) {
+		$d = self::get( $loc );
 		return isset( $d['links'][ $type ] ) ? $d['links'][ $type ] : '';
 	}
 
@@ -140,6 +192,14 @@ class ARMenus_Details {
 				'sanitize_callback' => array( __CLASS__, 'sanitize' ),
 			)
 		);
+		register_setting(
+			'armenus_details',
+			self::LOCATIONS,
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => array( __CLASS__, 'sanitize_locations' ),
+			)
+		);
 	}
 
 	/** Editors and Menu editors (restaurant staff) may change these, not only administrators. */
@@ -147,10 +207,78 @@ class ARMenus_Details {
 		return ARMenus_Roles::CAP;
 	}
 
+	/**
+	 * The main location. Both options save from the same screen, which posts only the location being
+	 * edited, so an option that wasn't posted keeps what it had.
+	 */
 	public static function sanitize( $in ) {
-		$in  = is_array( $in ) ? $in : array();
+		if ( ! is_array( $in ) ) {
+			$old = get_option( self::OPTION, array() );
+			return is_array( $old ) ? $old : array();
+		}
+		$out            = self::sanitize_fields( $in );
+		$out['cuisine'] = isset( $in['cuisine'] ) ? sanitize_text_field( $in['cuisine'] ) : '';
+		$out['price']   = isset( $in['price'] ) ? sanitize_text_field( $in['price'] ) : '';
+		return $out;
+	}
+
+	/** The other locations: updates the one posted, adds a new one (key __new) or deletes one (_delete). */
+	public static function sanitize_locations( $in ) {
+		$all = self::extra();
+		if ( ! is_array( $in ) ) {
+			return $all;
+		}
+		foreach ( $in as $key => $loc ) {
+			if ( ! is_array( $loc ) ) {
+				continue;
+			}
+			if ( '__new' === $key ) {
+				$fields = self::sanitize_fields( $loc );
+				$slug   = sanitize_title( $fields['label'] );
+				if ( '' === $slug ) {
+					add_settings_error( self::LOCATIONS, 'armenus-no-name', __( 'Give the new location a name.', 'accessible-restaurant-menus' ) );
+					continue;
+				}
+				$base = $slug;
+				for ( $n = 2; isset( $all[ $slug ] ); $n++ ) {
+					$slug = $base . '-' . $n;
+				}
+				$all[ $slug ] = $fields;
+				// Back on the screen, show the location just added.
+				add_filter(
+					'wp_redirect',
+					function ( $url ) use ( $slug ) {
+						return add_query_arg( 'loc', $slug, $url );
+					}
+				);
+				continue;
+			}
+			$key = sanitize_key( $key );
+			if ( ! isset( $all[ $key ] ) ) {
+				continue;
+			}
+			if ( ! empty( $loc['_delete'] ) ) {
+				unset( $all[ $key ] );
+				add_filter(
+					'wp_redirect',
+					function ( $url ) {
+						return remove_query_arg( 'loc', $url );
+					}
+				);
+				continue;
+			}
+			$fields = self::sanitize_fields( $loc );
+			if ( '' === $fields['label'] ) {
+				$fields['label'] = $all[ $key ]['label'];
+			}
+			$all[ $key ] = $fields;
+		}
+		return $all;
+	}
+
+	private static function sanitize_fields( $in ) {
 		$out = array();
-		foreach ( array( 'name', 'street', 'city', 'region', 'postcode', 'phone', 'cuisine', 'price' ) as $k ) {
+		foreach ( array( 'label', 'name', 'street', 'city', 'region', 'postcode', 'phone' ) as $k ) {
 			$out[ $k ] = isset( $in[ $k ] ) ? sanitize_text_field( $in[ $k ] ) : '';
 		}
 		$out['phone_tel']  = isset( $in['phone_tel'] ) ? preg_replace( '/[^0-9+]/', '', $in['phone_tel'] ) : '';
@@ -180,24 +308,60 @@ class ARMenus_Details {
 		if ( ! current_user_can( ARMenus_Roles::CAP ) ) {
 			return;
 		}
-		$d     = self::get();
-		$hours = $d['hours'];
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which tab to show.
+		$loc   = isset( $_GET['loc'] ) ? sanitize_key( wp_unslash( $_GET['loc'] ) ) : '';
+		$extra = self::extra();
+		if ( '' !== $loc && 'new' !== $loc && ! isset( $extra[ $loc ] ) ) {
+			$loc = '';
+		}
+		$main    = self::get();
+		$is_main = '' === $loc;
+		$is_new  = 'new' === $loc;
+		if ( $is_main ) {
+			$d = $main;
+			$f = function ( $key ) {
+				return self::OPTION . '[' . $key . ']';
+			};
+		} else {
+			$key = $is_new ? '__new' : $loc;
+			$d   = self::with_defaults( $is_new ? array( 'name' => '' ) : $extra[ $loc ] );
+			$f   = function ( $field ) use ( $key ) {
+				return self::LOCATIONS . '[' . $key . '][' . $field . ']';
+			};
+		}
+		$hours   = $d['hours'];
 		$hours[] = array( 'days' => '', 'times' => '', 'spec' => '' );
 		$hours[] = array( 'days' => '', 'times' => '', 'spec' => '' );
-		$f = function ( $key ) {
-			return self::OPTION . '[' . $key . ']';
-		};
+		$base    = admin_url( 'edit.php?post_type=armenus_menu&page=armenus-details' );
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Restaurant details', 'accessible-restaurant-menus' ); ?></h1>
 			<p><?php esc_html_e( 'The header buttons, footer, hours page and search results all read these. Change them here and every page follows.', 'accessible-restaurant-menus' ); ?></p>
+			<?php settings_errors( self::LOCATIONS ); ?>
+			<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Locations', 'accessible-restaurant-menus' ); ?>">
+				<?php foreach ( self::locations() as $slug => $label ) : ?>
+					<a class="nav-tab<?php echo $slug === $loc ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( '' === $slug ? $base : add_query_arg( 'loc', $slug, $base ) ); ?>"<?php echo $slug === $loc ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
+				<?php endforeach; ?>
+				<a class="nav-tab<?php echo $is_new ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( add_query_arg( 'loc', 'new', $base ) ); ?>"<?php echo $is_new ? ' aria-current="page"' : ''; ?>><?php esc_html_e( '+ Add a location', 'accessible-restaurant-menus' ); ?></a>
+			</nav>
+			<?php if ( $is_new ) : ?>
+				<p><?php esc_html_e( 'For a restaurant with more than one location. Each location has its own address, phone and hours; each menu can then be set to one location.', 'accessible-restaurant-menus' ); ?></p>
+			<?php elseif ( ! $is_main ) : ?>
+				<p>
+				<?php
+				/* translators: %s: shortcode */
+				printf( esc_html__( 'Show these details with location="%s" on the shortcodes, or pick the location in the block or widget.', 'accessible-restaurant-menus' ), esc_html( $loc ) );
+				?>
+				</p>
+			<?php endif; ?>
 			<form method="post" action="options.php">
 				<?php settings_fields( 'armenus_details' ); ?>
 				<h2><?php esc_html_e( 'Name and address', 'accessible-restaurant-menus' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<?php
 					$rows = array(
-						'name'      => __( 'Restaurant name', 'accessible-restaurant-menus' ),
+						'label'     => $is_main ? __( 'Location name (only needed with more than one location, e.g. San Francisco)', 'accessible-restaurant-menus' ) : __( 'Location name, e.g. Oakland', 'accessible-restaurant-menus' ),
+						'name'      => $is_main ? __( 'Restaurant name', 'accessible-restaurant-menus' ) : __( 'Restaurant name, if different here', 'accessible-restaurant-menus' ),
 						'street'    => __( 'Street address', 'accessible-restaurant-menus' ),
 						'city'      => __( 'City', 'accessible-restaurant-menus' ),
 						'region'    => __( 'State or region', 'accessible-restaurant-menus' ),
@@ -205,14 +369,16 @@ class ARMenus_Details {
 						'phone'     => __( 'Phone, as shown', 'accessible-restaurant-menus' ),
 						'phone_tel' => __( 'Phone, digits only with country code, e.g. +14155550100 (for tap to call)', 'accessible-restaurant-menus' ),
 						'email'     => __( 'Email', 'accessible-restaurant-menus' ),
-						'cuisine'   => __( 'Cuisine (for search engines)', 'accessible-restaurant-menus' ),
-						'price'     => __( 'Price range, e.g. $$$ (for search engines)', 'accessible-restaurant-menus' ),
 					);
+					if ( $is_main ) {
+						$rows['cuisine'] = __( 'Cuisine (for search engines)', 'accessible-restaurant-menus' );
+						$rows['price']   = __( 'Price range, e.g. $$$ (for search engines)', 'accessible-restaurant-menus' );
+					}
 					foreach ( $rows as $key => $label ) :
 						?>
 						<tr>
 							<th scope="row"><label for="armenus-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th>
-							<td><input class="regular-text" type="<?php echo 'email' === $key ? 'email' : 'text'; ?>" id="armenus-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( $f( $key ) ); ?>" value="<?php echo esc_attr( $d[ $key ] ); ?>"></td>
+							<td><input class="regular-text" type="<?php echo 'email' === $key ? 'email' : 'text'; ?>" id="armenus-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( $f( $key ) ); ?>" value="<?php echo esc_attr( $d[ $key ] ); ?>"<?php echo ( 'label' === $key && ! $is_main ) ? ' required' : ''; ?><?php echo ( 'name' === $key && ! $is_main ) ? ' placeholder="' . esc_attr( $main['name'] ) . '"' : ''; ?>></td>
 						</tr>
 					<?php endforeach; ?>
 				</table>
@@ -239,7 +405,15 @@ class ARMenus_Details {
 				<input class="large-text" type="text" id="armenus-hours-note" name="<?php echo esc_attr( $f( 'hours_note' ) ); ?>" value="<?php echo esc_attr( $d['hours_note'] ); ?>"></p>
 
 				<h2><?php esc_html_e( 'Links', 'accessible-restaurant-menus' ); ?></h2>
-				<p><?php esc_html_e( 'Full web addresses. Leave a line empty if the restaurant doesn\'t have it: its button disappears.', 'accessible-restaurant-menus' ); ?></p>
+				<p>
+				<?php
+				if ( $is_main ) {
+					esc_html_e( 'Full web addresses. Leave a line empty if the restaurant doesn\'t have it: its button disappears.', 'accessible-restaurant-menus' );
+				} else {
+					esc_html_e( 'Full web addresses. An empty line uses the main location\'s link, except the map.', 'accessible-restaurant-menus' );
+				}
+				?>
+				</p>
 				<table class="form-table" role="presentation">
 					<?php foreach ( self::link_types() as $type => $label ) : ?>
 						<tr>
@@ -248,7 +422,11 @@ class ARMenus_Details {
 						</tr>
 					<?php endforeach; ?>
 				</table>
-				<?php submit_button(); ?>
+				<?php if ( ! $is_main && ! $is_new ) : ?>
+					<h2><?php esc_html_e( 'Delete this location', 'accessible-restaurant-menus' ); ?></h2>
+					<p><label><input type="checkbox" name="<?php echo esc_attr( $f( '_delete' ) ); ?>" value="1"> <?php esc_html_e( 'Delete this location when I save. Its menus move to the main location; they aren\'t deleted.', 'accessible-restaurant-menus' ); ?></label></p>
+				<?php endif; ?>
+				<?php submit_button( $is_new ? __( 'Add location', 'accessible-restaurant-menus' ) : null ); ?>
 			</form>
 		</div>
 		<?php
@@ -257,8 +435,8 @@ class ARMenus_Details {
 	/* ------------------------------------------------------------------ shortcodes */
 
 	public static function sc_field( $atts ) {
-		$atts = shortcode_atts( array( 'field' => 'name', 'link' => 'yes' ), $atts, 'armenus_info' );
-		$d    = self::get();
+		$atts = shortcode_atts( array( 'field' => 'name', 'link' => 'yes', 'location' => '' ), $atts, 'armenus_info' );
+		$d    = self::get( $atts['location'] );
 		$link = 'no' !== $atts['link'];
 		ARMenus_Front::enqueue();
 		switch ( $atts['field'] ) {
@@ -291,8 +469,8 @@ class ARMenus_Details {
 	}
 
 	public static function sc_hours( $atts ) {
-		$atts = shortcode_atts( array( 'note' => 'yes' ), $atts, 'armenus_hours' );
-		$d    = self::get();
+		$atts = shortcode_atts( array( 'note' => 'yes', 'location' => '' ), $atts, 'armenus_hours' );
+		$d    = self::get( $atts['location'] );
 		if ( empty( $d['hours'] ) ) {
 			return '';
 		}
@@ -318,11 +496,12 @@ class ARMenus_Details {
 				'text'  => '',
 				'class' => '',
 				'newtab' => 'yes',
+				'location' => '',
 			),
 			$atts,
 			'armenus_link'
 		);
-		$url = self::link( $atts['type'] );
+		$url = self::link( $atts['type'], $atts['location'] );
 		if ( ! $url ) {
 			return '';
 		}

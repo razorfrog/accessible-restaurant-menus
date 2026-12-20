@@ -47,7 +47,10 @@ class ARMenus_Blocks {
 		register_block_type(
 			'armenus/menu-links',
 			$common + array(
-				'attributes'      => array( 'label' => array( 'type' => 'string', 'default' => '' ) ),
+				'attributes'      => array(
+					'label'    => array( 'type' => 'string', 'default' => '' ),
+					'location' => array( 'type' => 'string', 'default' => '' ),
+				),
 				'render_callback' => array( __CLASS__, 'render_links' ),
 			)
 		);
@@ -66,7 +69,10 @@ class ARMenus_Blocks {
 		register_block_type(
 			'armenus/hours',
 			$common + array(
-				'attributes'      => array( 'showNote' => array( 'type' => 'boolean', 'default' => true ) ),
+				'attributes'      => array(
+					'showNote' => array( 'type' => 'boolean', 'default' => true ),
+					'location' => array( 'type' => 'string', 'default' => '' ),
+				),
 				'render_callback' => array( __CLASS__, 'render_hours' ),
 			)
 		);
@@ -78,7 +84,11 @@ class ARMenus_Blocks {
 		foreach ( get_posts( array( 'post_type' => ARMenus_Menus::CPT, 'numberposts' => -1, 'orderby' => array( 'menu_order' => 'ASC', 'title' => 'ASC' ) ) ) as $m ) {
 			$menus[] = array( 'value' => $m->post_name, 'label' => get_the_title( $m ) );
 		}
-		wp_add_inline_script( 'armenus-blocks', 'window.armenusBlocks = ' . wp_json_encode( array( 'menus' => $menus, 'newMenu' => admin_url( 'post-new.php?post_type=' . ARMenus_Menus::CPT ) ) ) . ';', 'before' );
+		$locations = array();
+		foreach ( ARMenus_Details::locations() as $slug => $label ) {
+			$locations[] = array( 'value' => (string) $slug, 'label' => $label );
+		}
+		wp_add_inline_script( 'armenus-blocks', 'window.armenusBlocks = ' . wp_json_encode( array( 'menus' => $menus, 'locations' => $locations, 'newMenu' => admin_url( 'post-new.php?post_type=' . ARMenus_Menus::CPT ) ) ) . ';', 'before' );
 	}
 
 	private static function wrap( $html, $class ) {
@@ -126,6 +136,9 @@ class ARMenus_Blocks {
 		if ( ! empty( $attrs['label'] ) ) {
 			$atts['label'] = $attrs['label'];
 		}
+		if ( ! empty( $attrs['location'] ) ) {
+			$atts['location'] = $attrs['location'];
+		}
 		return self::wrap( ARMenus_Menus::sc_links( $atts ), 'armenus-block' );
 	}
 
@@ -135,6 +148,6 @@ class ARMenus_Blocks {
 
 	public static function render_hours( $attrs ) {
 		$show = ! isset( $attrs['showNote'] ) || $attrs['showNote'];
-		return self::wrap( ARMenus_Details::sc_hours( array( 'note' => $show ? 'yes' : 'no' ) ), 'armenus-block' );
+		return self::wrap( ARMenus_Details::sc_hours( array( 'note' => $show ? 'yes' : 'no', 'location' => isset( $attrs['location'] ) ? (string) $attrs['location'] : '' ) ), 'armenus-block' );
 	}
 }

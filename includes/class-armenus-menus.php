@@ -18,6 +18,7 @@ class ARMenus_Menus {
 	const CPT  = 'armenus_menu';
 	const META = 'armenus_data';
 	const PAGE = 'armenus_page';
+	const LOCATION = 'armenus_location';
 
 	/** Menus printed on this page, for the JSON-LD in the footer. */
 	private static $printed = array();
@@ -77,6 +78,18 @@ class ARMenus_Menus {
 		);
 		register_post_meta(
 			self::CPT,
+			self::LOCATION,
+			array(
+				'type'              => 'string',
+				'single'            => true,
+				'revisions_enabled' => true,
+				'auth_callback'     => function () {
+					return current_user_can( 'edit_armenus_menus' );
+				},
+			)
+		);
+		register_post_meta(
+			self::CPT,
 			self::PAGE,
 			array(
 				'type'              => 'integer',
@@ -104,6 +117,12 @@ class ARMenus_Menus {
 		}
 		unset( $sec );
 		return $data;
+	}
+
+	/** A menu's location slug, or '' for the main one (also when its location was deleted). */
+	public static function location( $post_id ) {
+		$loc = (string) get_post_meta( $post_id, self::LOCATION, true );
+		return '' !== $loc && isset( ARMenus_Details::extra()[ $loc ] ) ? $loc : '';
 	}
 
 	/** Whether a section shows today: not hidden, and inside its dates (site time zone) if it has any. */
@@ -183,6 +202,16 @@ class ARMenus_Menus {
 				'option_none_value' => 0,
 			)
 		);
+		// The location, once Hours & details has more than one.
+		$locs = ARMenus_Details::locations();
+		if ( count( $locs ) > 1 ) {
+			$cur = self::location( $post->ID );
+			echo '<p><label for="armenus-location">' . esc_html__( 'Location (its address and hours go on the printable menu and in search results):', 'accessible-restaurant-menus' ) . '</label><br><select name="armenus_location" id="armenus-location">';
+			foreach ( $locs as $slug => $label ) {
+				echo '<option value="' . esc_attr( $slug ) . '"' . selected( $cur, $slug, false ) . '>' . esc_html( $label ) . '</option>';
+			}
+			echo '</select></p>';
+		}
 		$code = '[armenus_menu menu="' . $post->post_name . '"]';
 		echo '<p>' . esc_html__( 'Shortcode for the page (or use the "Restaurant menu" element in WPBakery):', 'accessible-restaurant-menus' ) . '<br><code>' . esc_html( $code ) . '</code></p>';
 	}
@@ -202,6 +231,9 @@ class ARMenus_Menus {
 		}
 		if ( isset( $_POST['armenus_page'] ) ) {
 			update_post_meta( $post_id, self::PAGE, absint( $_POST['armenus_page'] ) );
+		}
+		if ( isset( $_POST['armenus_location'] ) ) {
+			update_post_meta( $post_id, self::LOCATION, sanitize_key( wp_unslash( $_POST['armenus_location'] ) ) );
 		}
 	}
 
@@ -459,13 +491,17 @@ class ARMenus_Menus {
 	}
 
 	public static function sc_links( $atts ) {
-		$atts  = shortcode_atts( array( 'label' => __( 'Menus', 'accessible-restaurant-menus' ) ), $atts, 'armenus_menu_links' );
+		$atts  = shortcode_atts( array( 'label' => __( 'Menus', 'accessible-restaurant-menus' ), 'location' => '' ), $atts, 'armenus_menu_links' );
 		$menus = get_posts( array( 'post_type' => self::CPT, 'numberposts' => -1, 'orderby' => array( 'menu_order' => 'ASC', 'title' => 'ASC' ) ) );
 		$here  = get_queried_object_id();
 		$items = '';
 		foreach ( $menus as $m ) {
 			$page = (int) get_post_meta( $m->ID, self::PAGE, true );
 			if ( ! $page || 'publish' !== get_post_status( $page ) ) {
+				continue;
+			}
+			// location="oakland" lists only that location's menus; location="main" only the main one's.
+			if ( '' !== $atts['location'] && self::location( $m->ID ) !== ( 'main' === $atts['location'] ? '' : sanitize_key( $atts['location'] ) ) ) {
 				continue;
 			}
 			$current = $page === $here ? ' aria-current="page"' : '';
@@ -524,6 +560,39 @@ class ARMenus_Menus {
 					$section['hasMenuItem'][] = $item;
 				}
 				$menu['hasMenuSection'][] = $section;
+			}
+			// A menu at another location: say which restaurant serves it, with that location's address and hours.
+			$loc = self::location( $post_id );
+			if ( '' !== $loc ) {
+				$d          = ARMenus_Details::get( $loc );
+				$menu['@id'] = $menu['url'] . '#menu-' . get_post_field( 'post_name', $post_id );
+				$place      = array(
+					'@type'   => 'Restaurant',
+					'name'    => trim( $d['name'] . ' ' . $d['label'] ),
+					'address' => array_filter(
+						array(
+							'@type'           => 'PostalAddress',
+							'streetAddress'   => $d['street'],
+							'addressLocality' => $d['city'],
+							'addressRegion'   => $d['region'],
+							'postalCode'      => $d['postcode'],
+						)
+					),
+					'hasMenu' => array( '@id' => $menu['@id'] ),
+				);
+				if ( '' !== $d['phone_tel'] ) {
+					$place['telephone'] = $d['phone_tel'];
+				}
+				$specs = array_values( array_filter( wp_list_pluck( $d['hours'], 'spec' ) ) );
+				if ( $specs ) {
+					$place['openingHours'] = $specs;
+				}
+				foreach ( array( 'cuisine' => 'servesCuisine', 'price' => 'priceRange' ) as $k => $prop ) {
+					if ( '' !== $d[ $k ] ) {
+						$place[ $prop ] = $d[ $k ];
+					}
+				}
+				$graph[] = $place;
 			}
 			$graph[] = $menu;
 		}

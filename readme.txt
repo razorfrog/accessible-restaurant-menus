@@ -4,7 +4,7 @@ Tags: restaurant, menu, food menu, accessibility, elementor
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.7.2
+Stable tag: 0.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,6 +30,8 @@ Accessible Restaurant Menus does one job: it puts a restaurant's menus, hours an
 
 **Hours, address and links in one place.** Menus › Hours & details holds the opening hours, address, phone and outside links (reservations, ordering, gift cards, social profiles). Blocks and shortcodes print them anywhere, so the header, footer and contact page always agree. A link left empty simply doesn't show.
 
+**More than one location.** Add a location for each restaurant in a group, each with its own address, phone, hours and links, and set which location each menu belongs to. The printable menu and the search engine data then use that location's address and hours, and the hours, links and menu links can be shown for one location.
+
 **A role for restaurant staff.** Give someone the Menu editor role and they can change the menus, hours and links, and nothing else: wp-admin shows them only Menus and their profile.
 
 **Search engines.** Menus on a page are described with schema.org Menu data. With Rank Math's local business schema, the hours, cuisine, price range, phone, menu page, reservations link and social profiles are added to it too.
@@ -38,11 +40,11 @@ Accessible Restaurant Menus does one job: it puts a restaurant's menus, hours an
 
 * **Restaurant menu**: one menu, with a choice of heading level, whether to show dish photos, and an optional "Print this menu" link.
 * **Featured dishes**: the dishes marked Featured, from one menu or all of them.
-
-The same five are Elementor widgets (in a "Restaurant menus" group) and WPBakery elements. In Divi or any other builder, use the shortcodes below in a text or code module.
 * **Menu links**: links between the menu pages, with the current one marked.
 * **Dietary legend**: what the dietary tags mean.
 * **Opening hours**: the hours, with an optional note.
+
+The same five are Elementor widgets (in a "Restaurant menus" group) and WPBakery elements. In Divi or any other builder, use the shortcodes below in a text or code module.
 
 = Shortcodes =
 
@@ -55,6 +57,8 @@ The same output is available as shortcodes (also WPBakery elements under "Restau
 * `[armenus_hours note="yes"]`
 * `[armenus_link type="reserve" text="Reserve a table"]` (types: reserve, order, giftcard, events, catering, careers, map, instagram, facebook)
 * `[armenus_info field="address_lines"]` (fields: name, address, address_lines, phone, email, hours_note and the rest of Hours & details)
+
+With more than one location, `[armenus_hours]`, `[armenus_link]` and `[armenus_info]` take `location="oakland"` (the location's short name, shown on its tab in Hours & details), and `[armenus_menu_links location="oakland"]` lists only that location's menus (`location="main"` for the main one).
 
 == Installation ==
 
@@ -98,6 +102,10 @@ Yes. Turn on "Print this menu" on the Restaurant menu block (or add `print="yes"
 
 They stay, so reinstalling brings everything back. To remove the menus, restaurant details, the Menu editor role and the settings when the plugin is deleted, tick "Delete all menus, restaurant details and these settings" in Menus › Settings first. Photos stay in the Media Library either way, and users who had the Menu editor role are left without a role.
 
+= Does it work for a restaurant with several locations? =
+
+Yes. In Menus › Hours & details, the first tab is the main location; "+ Add a location" adds another with its own address, phone, hours and links (links left empty use the main location's). Each menu then has a Location setting in its Menu page box. Search engines get a Restaurant entry for each location that has a menu, and the printable menu shows that location's address and hours.
+
 = Does it do online ordering or reservations? =
 
 No. It links to the service the restaurant already uses (set the links in Hours & details).
@@ -105,10 +113,6 @@ No. It links to the service the restaurant already uses (set the links in Hours 
 = How do I style the menus? =
 
 Turn off the basic styles in Menus › Settings and style the classes in your theme: `.armenus-menu`, `.armenus-menu__section`, `.armenus-menu__item`, `.armenus-menu__name`, `.armenus-menu__price`, `.armenus-menu__tag`, `.armenus-hours` and the rest.
-
-= What happens to my menus if I delete the plugin? =
-
-They stay in the database, so reinstalling brings them back. To delete everything when the plugin is deleted, tick the Uninstall option in Menus › Settings first.
 
 == Screenshots ==
 
@@ -123,6 +127,11 @@ They stay in the database, so reinstalling brings them back. To delete everythin
 == Changelog ==
 
 Newest first. Dates are YYYY-MM-DD.
+
+= 0.8.0 =
+2026-12-19
+* Locations: a restaurant group can add a location for each restaurant, with its own address, phone, hours and links, and set each menu's location. The printable menu and search engine data use the menu's location; the hours, link, detail and menu links blocks, widgets and shortcodes can show one location.
+* Fixed a repeated question in the readme.
 
 = 0.7.2 =
 2026-12-19
