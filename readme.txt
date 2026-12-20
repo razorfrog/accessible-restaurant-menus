@@ -4,7 +4,7 @@ Tags: restaurant, menu, food menu, accessibility, elementor
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.9.0
+Stable tag: 0.9.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -140,7 +140,7 @@ Turn off the basic styles in Menus › Settings and style the classes in your th
 
 Newest first. Dates are YYYY-MM-DD.
 
-= 0.9.0 =
+= 0.9.1 =
 2026-12-19
 * "Sold out today" on each dish: the menu shows it crossed out and marked "Sold out" until midnight (site time), then it clears itself. Sold-out dishes are left out of Featured dishes.
 * Saving a menu now clears the page cache, so changes show straight away on cached sites. Other caches can hook the new armenus_menu_caches_cleared action.
