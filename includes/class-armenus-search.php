@@ -72,7 +72,6 @@ class ARMenus_Search {
 				'numberposts'      => -1,
 				'fields'           => 'ids',
 				'no_found_rows'    => true,
-				'suppress_filters' => true,
 			)
 		);
 		foreach ( $menus as $menu_id ) {
