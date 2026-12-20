@@ -37,6 +37,7 @@ class ARMenus_Menus {
 		add_action( self::DATE_HOOK, array( __CLASS__, 'date_change' ) );
 		add_action( 'before_delete_post', array( __CLASS__, 'unschedule' ) );
 		add_action( 'transition_post_status', array( __CLASS__, 'status_change' ), 10, 3 );
+		add_action( 'wp_restore_post_revision', array( __CLASS__, 'schedule' ) ); // A restored revision can bring other dates back.
 		add_action( 'admin_init', array( __CLASS__, 'schedule_all_once' ) );
 	}
 
@@ -439,6 +440,18 @@ class ARMenus_Menus {
 		} else {
 			$posts = get_posts( array( 'post_type' => self::CPT, 'name' => sanitize_title( $menu ), 'numberposts' => 1 ) );
 			$post  = $posts ? $posts[0] : null;
+			if ( ! $post ) {
+				// The menu's slug was changed after a page started showing it: WordPress keeps the old one.
+				$posts = get_posts(
+					array(
+						'post_type'   => self::CPT,
+						'numberposts' => 1,
+						'meta_key'    => '_wp_old_slug', // phpcs:ignore WordPress.DB.SlowDBQuery -- only when the slug isn't found.
+						'meta_value'  => sanitize_title( $menu ), // phpcs:ignore WordPress.DB.SlowDBQuery
+					)
+				);
+				$post  = $posts ? $posts[0] : null;
+			}
 		}
 		return ( $post && self::CPT === $post->post_type && 'publish' === $post->post_status ) ? $post : null;
 	}

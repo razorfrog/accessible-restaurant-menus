@@ -94,6 +94,10 @@ One row per dish, with a first row naming the columns: Section, Dish, Descriptio
 
 Elementor: yes, five widgets in the "Restaurant menus" group. Divi and other builders: put a shortcode in a text or code module, for example `[armenus_menu menu="dinner"]`.
 
+= My specials still show after their last day =
+
+At midnight (site time) on a special's first day and the day after its last, the plugin clears the page cache through the common cache plugins. A cache it doesn't know about, such as a CDN caching whole pages, needs clearing too: hook the `armenus_menu_dates_changed` action. The dates follow the time zone in Settings › General, so set it to the restaurant's city.
+
 = Can guests print a menu? =
 
 Yes. Turn on "Print this menu" on the Restaurant menu block (or add `print="yes"` to the shortcode). The link opens a plain printable page for that menu, at `/?armenus_print=dinner`, and brings up the print dialog. Search engines are asked not to index it. Photos are left off to save ink unless you turn them on in Menus › Settings.
@@ -127,6 +131,15 @@ Turn off the basic styles in Menus › Settings and style the classes in your th
 == Changelog ==
 
 Newest first. Dates are YYYY-MM-DD.
+
+= 0.8.2 =
+2026-12-19
+* Specials: when a dated section starts or ends, the page cache is cleared at midnight (Nginx Helper, WP Rocket, W3 Total Cache, WP Super Cache, LiteSpeed, SiteGround and Breeze; other caches can use the armenus_menu_dates_changed action).
+* The editor's "Showing now" uses the site's time zone, and warns when a section's last day is before its first.
+* Spreadsheets: Windows-encoded CSV files from Excel read correctly, and cells that start with = + - @ are exported safely and read back as they were.
+* A menu whose slug is changed keeps showing on pages that use its old slug.
+* The same menu twice on a page, or two sections with the same title, no longer repeat ids.
+* Locations named "New" or "Main", or in a script other than Latin, get a working short name.
 
 = 0.8.0 =
 2026-12-19
