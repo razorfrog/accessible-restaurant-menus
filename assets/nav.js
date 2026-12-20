@@ -13,6 +13,8 @@
 	var top = function () {
 		return parseFloat(getComputedStyle(layout).getPropertyValue('--armenus-nav-top')) || 0;
 	};
+	var picked = null; // the section last clicked: stays marked until the reader scrolls
+	var mark = null;
 	var shown = function (el) {
 		return el && el.offsetParent !== null;
 	};
@@ -43,7 +45,18 @@
 			target.setAttribute('tabindex', '-1');
 		}
 		target.focus({ preventScroll: true });
+		picked = target.id;
+		if (mark) {
+			mark(); // defined below when the sidebar lists sections
+		}
 	}, true);
+	['wheel', 'touchmove', 'keydown'].forEach(function (ev) {
+		window.addEventListener(ev, function (e) {
+			if (ev !== 'keydown' || /^(Arrow|Page|Home|End| )/.test(e.key)) {
+				picked = null;
+			}
+		}, { passive: true });
+	});
 
 	var links = layout.querySelectorAll('.armenus-nav .armenus-nav__sections a');
 	if (!links.length) {
@@ -57,10 +70,19 @@
 		}
 	});
 	var ticking = false;
-	var mark = function () {
+	mark = function () {
 		ticking = false;
-		// The heading closest above the reading line (menus that flow in columns have several above it).
+		// The section just picked, or else the heading closest above the reading line (menus that flow in
+		// columns have several above it).
 		var cur = pairs[0];
+		if (picked) {
+			pairs.forEach(function (p) {
+				if (p[0].id === picked) {
+					cur = p;
+				}
+			});
+			return set(cur);
+		}
 		var best = -Infinity;
 		var line = top() + 120;
 		pairs.forEach(function (p) {
@@ -70,6 +92,9 @@
 				cur = p;
 			}
 		});
+		set(cur);
+	};
+	var set = function (cur) {
 		links.forEach(function (l) {
 			l.classList.remove('is-current');
 			l.removeAttribute('aria-current');
