@@ -43,4 +43,4 @@ h1, h2, h3, h4, h5 { font-weight: 700; line-height: 1.2; break-after: avoid; }
 .armenus-menu__prices .armenus-menu__price { margin-left: 0; }
 .armenus-menu__price-label { font-weight: 400; }
 .armenus-menu__soldout { display: none; }
-.armenus-menu__item.is-soldout .armenus-menu__name, .armenus-menu__item.is-soldout .armenus-menu__prices { text-decoration: none; }
+.armenus-menu__item.is-soldout .armenus-menu__name { text-decoration: none; }

@@ -57,6 +57,5 @@
 .armenus-menu__price-sep { color: #767676; }
 
 /* "Sold out today": the dish stays listed, with the words "Sold out" (text, not color alone). */
-.armenus-menu__item.is-soldout .armenus-menu__name,
-.armenus-menu__item.is-soldout .armenus-menu__prices { text-decoration: line-through; }
-.armenus-menu__soldout { flex-basis: 100%; font-size: .85em; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #a00; }
+.armenus-menu__item.is-soldout .armenus-menu__name { text-decoration: line-through; }
+.armenus-menu__soldout { flex-basis: 100%; font-size: .9em; font-weight: 700; color: #a00; }
