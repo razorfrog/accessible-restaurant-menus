@@ -192,11 +192,11 @@ class ARMenus_Menus {
 
 	public static function page_box( $post ) {
 		$page = (int) get_post_meta( $post->ID, self::PAGE, true );
-		echo '<p><label for="armenus-page">' . esc_html__( 'The page that shows this menu. Used for the links between menus and for search engines.', 'accessible-restaurant-menus' ) . '</label></p>';
+		echo '<p><label for="armenus-page-select">' . esc_html__( 'The page that shows this menu. Used for the links between menus and for search engines.', 'accessible-restaurant-menus' ) . '</label></p>';
 		wp_dropdown_pages(
 			array(
 				'name'              => 'armenus_page',
-				'id'                => 'armenus-page',
+				'id'                => 'armenus-page-select',
 				'selected'          => $page, // phpcs:ignore WordPress.Security.EscapeOutput -- wp_dropdown_pages escapes.
 				'show_option_none'  => esc_html__( '— None —', 'accessible-restaurant-menus' ),
 				'option_none_value' => 0,
