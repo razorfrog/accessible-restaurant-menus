@@ -85,3 +85,4 @@
 #armenus-app .armenus-io-buttons { display: flex; gap: .5rem; }
 #armenus-app .armenus-io-status { font-weight: 600; }
 #armenus-app .armenus-section-head > .armenus-field { flex: 1 1 16rem; }
+#armenus-app .armenus-item.is-soldout .armenus-name { text-decoration: line-through; text-decoration-color: #b32d2e; }

@@ -9,7 +9,7 @@ By [Razorfrog Web Design](https://razorfrog.com/). Not yet on wordpress.org; `re
 
 - **Menus** (admin menu, post type `armenus_menu`). One post per menu (Lunch, Dinner, Drinks...). The
   edit screen is a form of sections and items: name, description, price (optional), dietary tags and
-  **Hide** (for something sold out or seasonal), an optional photo (Media Library; its screen reader description is stored on the dish, prefilled from the photo's alt) and **Featured**. A section can be a subsection of the one above (e.g.
+  **Sold out today** (crossed out and marked "Sold out" until midnight, site time, then clears itself), **Hide** (for something seasonal), an optional photo (Media Library; its screen reader description is stored on the dish, prefilled from the photo's alt) and **Featured**. A section can be a subsection of the one above (e.g.
   Bubbles under Wine List): its heading goes one level down. Drag to reorder. The menu is stored as JSON
   in the `armenus_data` meta field, which WordPress keeps in revisions (6.4+), so the Revisions box
   can undo a change. **Menu page** (side box) links each menu to the page that shows it.

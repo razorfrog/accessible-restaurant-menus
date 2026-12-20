@@ -6,6 +6,7 @@
 	var app = document.getElementById('armenus-app');
 	if (!store || !app) { return; }
 
+	var __ = wp.i18n.__, _n = wp.i18n._n, sprintf = wp.i18n.sprintf;
 	var tags = JSON.parse(app.getAttribute('data-tags') || '[]');
 	var images = JSON.parse(app.getAttribute('data-images') || '{}'); // id -> { thumb, alt }
 	var canUpload = app.getAttribute('data-media') === '1' && window.wp && wp.media;
@@ -47,16 +48,16 @@
 		var box = el('div', { 'class': 'armenus-photo' });
 		var idInput = el('input', { type: 'hidden', 'class': 'armenus-image', value: item.image ? String(item.image) : '' });
 		var alt = el('input', { type: 'text', 'class': 'armenus-alt', value: item.alt || '' });
-		var altField = field('Photo description for screen readers (optional: leave empty when the dish name says enough)', alt);
+		var altField = field(__('Photo description for screen readers (optional: leave empty when the dish name says enough)', 'accessible-restaurant-menus'), alt);
 		var thumb = el('span', { 'class': 'armenus-thumb' });
 		var pick = el('button', { type: 'button', 'class': 'button' });
-		var drop = el('button', { type: 'button', 'class': 'button-link armenus-photo-remove', text: 'Remove photo' });
+		var drop = el('button', { type: 'button', 'class': 'button-link armenus-photo-remove', text: __('Remove photo', 'accessible-restaurant-menus') });
 		function show(id, url) {
 			thumb.textContent = '';
 			if (id) {
 				thumb.appendChild(el('img', { src: url || '', alt: '', width: '64', height: '64' }));
 			}
-			pick.textContent = id ? 'Change photo' : 'Add photo';
+			pick.textContent = id ? __('Change photo', 'accessible-restaurant-menus') : __('Add photo', 'accessible-restaurant-menus');
 			drop.hidden = !id;
 			altField.hidden = !id;
 			box.classList.toggle('has-photo', !!id);
@@ -65,7 +66,7 @@
 		show(item.image && known ? item.image : 0, known ? known.thumb : '');
 		if (item.image && !known) { idInput.value = ''; } // the photo was deleted from the Media Library
 		pick.addEventListener('click', function () {
-			var frame = wp.media({ title: 'Photo for this dish', button: { text: 'Use this photo' }, library: { type: 'image' }, multiple: false });
+			var frame = wp.media({ title: __('Photo for this dish', 'accessible-restaurant-menus'), button: { text: __('Use this photo', 'accessible-restaurant-menus') }, library: { type: 'image' }, multiple: false });
 			frame.on('select', function () {
 				var a = frame.state().get('selection').first().toJSON();
 				var url = a.sizes && a.sizes.thumbnail ? a.sizes.thumbnail.url : a.url;
@@ -93,11 +94,14 @@
 	function niceDate(v) { var p = v.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); }
 	function dateText(from, until) {
 		var t = today();
-		if (!from && !until) { return 'Pick a first day, a last day or both.'; }
-		if (from && until && until < from) { return 'The last day is before the first day, so this section will never show. Check the dates.'; }
-		if (from && t < from) { return 'Not showing yet: starts ' + niceDate(from) + '.'; }
-		if (until && t > until) { return 'Not showing: ended ' + niceDate(until) + '.'; }
-		return 'Showing now' + (until ? ', until ' + niceDate(until) : '') + '.';
+		if (!from && !until) { return __('Pick a first day, a last day or both.', 'accessible-restaurant-menus'); }
+		if (from && until && until < from) { return __('The last day is before the first day, so this section will never show. Check the dates.', 'accessible-restaurant-menus'); }
+		if (from && t < from) { /* translators: %s: a date */
+			return sprintf(__('Not showing yet: starts %s.', 'accessible-restaurant-menus'), niceDate(from)); }
+		if (until && t > until) { /* translators: %s: a date */
+			return sprintf(__('Not showing: ended %s.', 'accessible-restaurant-menus'), niceDate(until)); }
+		/* translators: %s: a date */
+		return until ? sprintf(__('Showing now, until %s.', 'accessible-restaurant-menus'), niceDate(until)) : __('Showing now.', 'accessible-restaurant-menus');
 	}
 	function sectionLive(card) {
 		if (!card.querySelector('.armenus-dated').checked) { return true; }
@@ -107,7 +111,9 @@
 	function handle(label) { return el('span', { 'class': 'armenus-handle', title: label, 'aria-hidden': 'true', text: '☰' }); }
 
 	function itemRow(item) {
-		item = item || { name: '', desc: '', price: '', tags: [], hidden: false, image: 0, alt: '', featured: false };
+		item = item || { name: '', desc: '', price: '', tags: [], hidden: false, image: 0, alt: '', featured: false, soldout: '' };
+		// Sold out holds the day it was ticked (site time), so it clears itself at midnight.
+		var soldToday = !!item.soldout && item.soldout === today();
 		var more = item.more || [];
 		var tagBoxes = el('span', { 'class': 'armenus-tags' }, tags.map(function (t) {
 			var c = check(t.short, (item.tags || []).indexOf(t.key) !== -1, 'armenus-tag');
@@ -116,14 +122,14 @@
 			c.querySelector('input').setAttribute('aria-label', t.name);
 			return c;
 		}));
-		var remove = el('button', { type: 'button', 'class': 'button-link armenus-remove', text: 'Remove dish' });
+		var remove = el('button', { type: 'button', 'class': 'button-link armenus-remove', text: __('Remove dish', 'accessible-restaurant-menus') });
 		remove.addEventListener('click', function () {
-			if (window.confirm('Remove this dish?')) { row.remove(); }
+			if (window.confirm(__('Remove this dish?', 'accessible-restaurant-menus'))) { row.remove(); }
 		});
 		// Several prices: a label for the first one ("Glass") and more rows ("Bottle", "$48"), six in all.
-		var firstLabel = field('Label', el('input', { type: 'text', 'class': 'armenus-price-label small-text', value: item.price_label || '', placeholder: 'e.g. Glass' }));
+		var firstLabel = field(__('Label', 'accessible-restaurant-menus'), el('input', { type: 'text', 'class': 'armenus-price-label small-text', value: item.price_label || '', placeholder: __('e.g. Glass', 'accessible-restaurant-menus') }));
 		var morePrices = el('div', { 'class': 'armenus-more-prices' });
-		var addPrice = el('button', { type: 'button', 'class': 'button-link armenus-add-price', text: '+ Add another price (glass and bottle, small and large)' });
+		var addPrice = el('button', { type: 'button', 'class': 'button-link armenus-add-price', text: __('+ Add another price (glass and bottle, small and large)', 'accessible-restaurant-menus') });
 		function syncPrices() {
 			var n = morePrices.children.length;
 			firstLabel.hidden = !n && !firstLabel.querySelector('input').value;
@@ -131,10 +137,10 @@
 		}
 		function priceRow(m, focus) {
 			var r = el('div', { 'class': 'armenus-row armenus-price-row' }, [
-				field('Label', el('input', { type: 'text', 'class': 'armenus-more-label small-text', value: m.label || '', placeholder: 'e.g. Bottle' })),
-				field('Price', el('input', { type: 'text', 'class': 'armenus-more-price small-text', value: m.price || '' }))
+				field(__('Label', 'accessible-restaurant-menus'), el('input', { type: 'text', 'class': 'armenus-more-label small-text', value: m.label || '', placeholder: __('e.g. Bottle', 'accessible-restaurant-menus') })),
+				field(__('Price', 'accessible-restaurant-menus'), el('input', { type: 'text', 'class': 'armenus-more-price small-text', value: m.price || '' }))
 			]);
-			var x = el('button', { type: 'button', 'class': 'button-link armenus-remove', text: 'Remove price' });
+			var x = el('button', { type: 'button', 'class': 'button-link armenus-remove', text: __('Remove price', 'accessible-restaurant-menus') });
 			x.addEventListener('click', function () { r.remove(); syncPrices(); markDirty(); addPrice.focus(); });
 			r.appendChild(x);
 			morePrices.appendChild(r);
@@ -143,22 +149,23 @@
 		more.forEach(function (m) { priceRow(m); });
 		addPrice.addEventListener('click', function () { priceRow({}, false); syncPrices(); markDirty(); (firstLabel.querySelector('input').value ? morePrices.lastChild.querySelector('input') : firstLabel.querySelector('input')).focus(); });
 		syncPrices();
-		var row = el('li', { 'class': 'armenus-item' + (item.hidden ? ' is-hidden' : '') }, [
-			handle('Drag to reorder'),
+		var row = el('li', { 'class': 'armenus-item' + (item.hidden ? ' is-hidden' : '') + (soldToday ? ' is-soldout' : ''), 'data-soldout': soldToday ? item.soldout : '' }, [
+			handle(__('Drag to reorder', 'accessible-restaurant-menus')),
 			el('div', { 'class': 'armenus-item-main' }, [
 				el('div', { 'class': 'armenus-row' }, [
-					field('Dish', el('input', { type: 'text', 'class': 'armenus-name', value: item.name })),
+					field(__('Dish', 'accessible-restaurant-menus'), el('input', { type: 'text', 'class': 'armenus-name', value: item.name })),
 					firstLabel,
-					field('Price', el('input', { type: 'text', 'class': 'armenus-price small-text', value: item.price || '' }))
+					field(__('Price', 'accessible-restaurant-menus'), el('input', { type: 'text', 'class': 'armenus-price small-text', value: item.price || '' }))
 				]),
 				morePrices,
 				addPrice,
-				field('Description', el('textarea', { 'class': 'armenus-desc', rows: '2', value: item.desc || '' })),
+				field(__('Description', 'accessible-restaurant-menus'), el('textarea', { 'class': 'armenus-desc', rows: '2', value: item.desc || '' })),
 				photoBox(item),
-				el('div', { 'class': 'armenus-row armenus-row--meta' }, [tagBoxes, check('Featured', item.featured, 'armenus-featured'), check('Hide', item.hidden, 'armenus-hide'), remove])
+				el('div', { 'class': 'armenus-row armenus-row--meta' }, [tagBoxes, check(__('Featured', 'accessible-restaurant-menus'), item.featured, 'armenus-featured'), check(__('Sold out today', 'accessible-restaurant-menus'), soldToday, 'armenus-soldout'), check(__('Hide', 'accessible-restaurant-menus'), item.hidden, 'armenus-hide'), remove])
 			])
 		]);
 		row.querySelector('.armenus-hide').addEventListener('change', function () { row.classList.toggle('is-hidden', this.checked); });
+		row.querySelector('.armenus-soldout').addEventListener('change', function () { row.classList.toggle('is-soldout', this.checked); row.setAttribute('data-soldout', this.checked ? today() : ''); });
 		return row;
 	}
 
@@ -168,17 +175,17 @@
 		var fromIn = el('input', { type: 'date', 'class': 'armenus-from', value: section.from || '' });
 		var untilIn = el('input', { type: 'date', 'class': 'armenus-until', value: section.until || '' });
 		var dateState = el('span', { 'class': 'armenus-date-state' });
-		var dates = el('div', { 'class': 'armenus-dates' }, [field('Show from', fromIn), field('Until (the last day it shows)', untilIn), dateState]);
+		var dates = el('div', { 'class': 'armenus-dates' }, [field(__('Show from', 'accessible-restaurant-menus'), fromIn), field(__('Until (the last day it shows)', 'accessible-restaurant-menus'), untilIn), dateState]);
 		var list = el('ol', { 'class': 'armenus-items' }, (section.items || []).map(itemRow));
-		var add = el('button', { type: 'button', 'class': 'button', text: '+ Add dish' });
+		var add = el('button', { type: 'button', 'class': 'button', text: __('+ Add dish', 'accessible-restaurant-menus') });
 		add.addEventListener('click', function () {
 			var r = itemRow();
 			list.appendChild(r);
 			r.querySelector('.armenus-name').focus();
 		});
-		var remove = el('button', { type: 'button', 'class': 'button-link armenus-remove', text: 'Remove section' });
+		var remove = el('button', { type: 'button', 'class': 'button-link armenus-remove', text: __('Remove section', 'accessible-restaurant-menus') });
 		remove.addEventListener('click', function () {
-			if (window.confirm('Remove this whole section and its dishes?')) { card.remove(); }
+			if (window.confirm(__('Remove this whole section and its dishes?', 'accessible-restaurant-menus'))) { card.remove(); }
 		});
 		var bodyId = 'armenus-sec-body-' + (++uid);
 		var toggle = el('button', { type: 'button', 'class': 'button-link armenus-toggle', 'aria-expanded': 'true', 'aria-controls': bodyId }, [
@@ -186,18 +193,18 @@
 			el('span', { 'class': 'armenus-summary' })
 		]);
 		var body = el('div', { 'class': 'armenus-section-body', id: bodyId }, [
-			field('Note under the section heading (optional)', el('textarea', { 'class': 'armenus-note', rows: '2', value: section.note || '' })),
+			field(__('Note under the section heading (optional)', 'accessible-restaurant-menus'), el('textarea', { 'class': 'armenus-note', rows: '2', value: section.note || '' })),
 			list,
 			add
 		]);
 		var card = el('li', { 'class': 'armenus-section' + (section.hidden ? ' is-hidden' : '') + (section.sub ? ' is-sub' : '') }, [
 			el('div', { 'class': 'armenus-section-head' }, [
-				handle('Drag to reorder'),
+				handle(__('Drag to reorder', 'accessible-restaurant-menus')),
 				toggle,
-				field('Section', el('input', { type: 'text', 'class': 'armenus-title regular-text', value: section.title })),
-				check('Subsection of the one above', section.sub, 'armenus-sub'),
-				check('Hide section', section.hidden, 'armenus-hide-section'),
-				check('Only between dates (specials)', dated, 'armenus-dated'),
+				field(__('Section', 'accessible-restaurant-menus'), el('input', { type: 'text', 'class': 'armenus-title regular-text', value: section.title })),
+				check(__('Subsection of the one above', 'accessible-restaurant-menus'), section.sub, 'armenus-sub'),
+				check(__('Hide section', 'accessible-restaurant-menus'), section.hidden, 'armenus-hide-section'),
+				check(__('Only between dates (specials)', 'accessible-restaurant-menus'), dated, 'armenus-dated'),
 				remove,
 				dates
 			]),
@@ -223,11 +230,20 @@
 
 	/* ---- folding, counts and jump links ---- */
 	function summarize(card) {
-		var title = card.querySelector('.armenus-title').value.trim() || 'Untitled section';
+		var title = card.querySelector('.armenus-title').value.trim() || __('Untitled section', 'accessible-restaurant-menus');
 		var rows = card.querySelectorAll('.armenus-items > .armenus-item');
 		var hidden = card.querySelectorAll('.armenus-items > .armenus-item.is-hidden').length;
+		var soldout = card.querySelectorAll('.armenus-items > .armenus-item.is-soldout').length;
 		var open = !card.classList.contains('is-closed');
-		var text = (open ? 'Close: ' : 'Open: ') + rows.length + (rows.length === 1 ? ' item' : ' items') + (hidden ? ' (' + hidden + ' hidden)' : '') + (sectionLive(card) ? '' : ', not showing today');
+		/* translators: %d: number of dishes in the section */
+		var text = sprintf(_n('%d item', '%d items', rows.length, 'accessible-restaurant-menus'), rows.length);
+		/* translators: %d: number of hidden dishes */
+		if (hidden) { text += ' ' + sprintf(__('(%d hidden)', 'accessible-restaurant-menus'), hidden); }
+		/* translators: %d: number of dishes marked sold out today */
+		if (soldout) { text += ' ' + sprintf(__('(%d sold out)', 'accessible-restaurant-menus'), soldout); }
+		if (!sectionLive(card)) { text += __(', not showing today', 'accessible-restaurant-menus'); }
+		/* translators: %s: what the section holds, e.g. "12 items (2 hidden)" */
+		text = sprintf(open ? __('Close: %s', 'accessible-restaurant-menus') : __('Open: %s', 'accessible-restaurant-menus'), text);
 		var s = card.querySelector('.armenus-summary');
 		s.textContent = '';
 		s.appendChild(el('span', { 'class': 'screen-reader-text', text: title + ': ' }));
@@ -243,12 +259,12 @@
 	function saveOpen() {
 		try { window.sessionStorage.setItem(openKey, JSON.stringify(cards().map(function (c) { return !c.classList.contains('is-closed'); }))); } catch (e) {}
 	}
-	var jump = el('nav', { 'class': 'armenus-jump', 'aria-label': 'Sections' });
+	var jump = el('nav', { 'class': 'armenus-jump', 'aria-label': __('Sections', 'accessible-restaurant-menus') });
 	function buildJump() {
 		jump.textContent = '';
 		var list = el('ul');
 		cards().forEach(function (card) {
-			var b = el('button', { type: 'button', 'class': 'button-link', text: card.querySelector('.armenus-title').value.trim() || 'Untitled section' });
+			var b = el('button', { type: 'button', 'class': 'button-link', text: card.querySelector('.armenus-title').value.trim() || __('Untitled section', 'accessible-restaurant-menus') });
 			b.addEventListener('click', function () {
 				setOpen(card, true); saveOpen();
 				card.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -256,11 +272,11 @@
 			});
 			list.appendChild(el('li', {}, [b]));
 		});
-		var all = el('button', { type: 'button', 'class': 'button button-small', text: 'Open all' });
-		var none = el('button', { type: 'button', 'class': 'button button-small', text: 'Close all' });
+		var all = el('button', { type: 'button', 'class': 'button button-small', text: __('Open all', 'accessible-restaurant-menus') });
+		var none = el('button', { type: 'button', 'class': 'button button-small', text: __('Close all', 'accessible-restaurant-menus') });
 		all.addEventListener('click', function () { cards().forEach(function (c) { setOpen(c, true); }); saveOpen(); });
 		none.addEventListener('click', function () { cards().forEach(function (c) { setOpen(c, false); }); saveOpen(); });
-		jump.appendChild(el('span', { 'class': 'armenus-jump-label', text: 'Jump to:' }));
+		jump.appendChild(el('span', { 'class': 'armenus-jump-label', text: __('Jump to:', 'accessible-restaurant-menus') }));
 		jump.appendChild(list);
 		jump.appendChild(el('span', { 'class': 'armenus-jump-all' }, [all, none]));
 	}
@@ -315,7 +331,7 @@
 			if (sec && (!cur || cur.title !== sec)) { cur = { title: sec, note: '', hidden: false, sub: false, items: [] }; out.push(cur); }
 			var name = get(r, 'dish');
 			if (!name) { return; }
-			if (!cur) { cur = { title: 'Menu', note: '', hidden: false, sub: false, items: [] }; out.push(cur); }
+			if (!cur) { cur = { title: __('Menu', 'accessible-restaurant-menus'), note: '', hidden: false, sub: false, items: [] }; out.push(cur); }
 			var item = { name: name, desc: get(r, 'description'), price: get(r, 'price'), price_label: get(r, 'price label'), more: [], tags: [], hidden: /^(y|yes|x|1|true|hidden)$/i.test(get(r, 'hidden')), featured: /^(y|yes|x|1|true)$/i.test(get(r, 'featured')), image: 0, alt: '' };
 			for (var n = 2; n <= 6; n++) {
 				var pr = get(r, 'price ' + n), lb = get(r, 'price ' + n + ' label');
@@ -374,9 +390,9 @@
 		var add = el('input', { type: 'radio', name: mode, id: mode + '-a', value: 'add', checked: true });
 		var rep = el('input', { type: 'radio', name: mode, id: mode + '-r', value: 'replace' });
 		var status = el('p', { 'class': 'armenus-io-status', role: 'status' });
-		var preview = el('button', { type: 'button', 'class': 'button', text: 'Check' });
-		var go = el('button', { type: 'button', 'class': 'button button-primary', text: 'Import', disabled: 'disabled' });
-		var exp = el('button', { type: 'button', 'class': 'button', text: 'Download this menu as a spreadsheet (CSV)' });
+		var preview = el('button', { type: 'button', 'class': 'button', text: __('Check', 'accessible-restaurant-menus') });
+		var go = el('button', { type: 'button', 'class': 'button button-primary', text: __('Import', 'accessible-restaurant-menus'), disabled: 'disabled' });
+		var exp = el('button', { type: 'button', 'class': 'button', text: __('Download this menu as a spreadsheet (CSV)', 'accessible-restaurant-menus') });
 		var parsed = null;
 		file.addEventListener('change', function () {
 			if (!file.files[0]) { return; }
@@ -387,15 +403,23 @@
 		text.addEventListener('input', function () { parsed = null; go.disabled = true; status.textContent = ''; });
 		function check() {
 			parsed = readTable(text.value);
-			if (!parsed.dishes) { status.textContent = 'No dishes found. The first row should name the columns: Section, Dish, Description, Price, Tags.'; go.disabled = true; return; }
-			status.textContent = 'Found ' + parsed.dishes + (parsed.dishes === 1 ? ' dish' : ' dishes') + ' in ' + parsed.sections.length + (parsed.sections.length === 1 ? ' section' : ' sections') + '.' + (parsed.unknown.length ? ' Tags not recognized (left off): ' + parsed.unknown.join(', ') + '.' : '') + ' Press Import, then save the menu.';
+			if (!parsed.dishes) { status.textContent = __('No dishes found. The first row should name the columns: Section, Dish, Description, Price, Tags.', 'accessible-restaurant-menus'); go.disabled = true; return; }
+			/* translators: %d: number of dishes */
+			var found = sprintf(_n('%d dish', '%d dishes', parsed.dishes, 'accessible-restaurant-menus'), parsed.dishes);
+			/* translators: %d: number of sections */
+			var secs = sprintf(_n('%d section', '%d sections', parsed.sections.length, 'accessible-restaurant-menus'), parsed.sections.length);
+			/* translators: 1: e.g. "12 dishes", 2: e.g. "3 sections" */
+			var msg = sprintf(__('Found %1$s in %2$s.', 'accessible-restaurant-menus'), found, secs);
+			/* translators: %s: comma-separated tag names */
+			if (parsed.unknown.length) { msg += ' ' + sprintf(__('Tags not recognized (left off): %s.', 'accessible-restaurant-menus'), parsed.unknown.join(', ')); }
+			status.textContent = msg + ' ' + __('Press Import, then save the menu.', 'accessible-restaurant-menus');
 			go.disabled = false;
 		}
 		preview.addEventListener('click', check);
 		go.addEventListener('click', function () {
 			if (!parsed || !parsed.dishes) { return; }
 			if (rep.checked) {
-				if (!window.confirm('Replace every section and dish on this menu with the imported ones?')) { return; }
+				if (!window.confirm(__('Replace every section and dish on this menu with the imported ones?', 'accessible-restaurant-menus'))) { return; }
 				cards().forEach(function (c) { c.remove(); });
 			}
 			parsed.sections.forEach(function (sec) {
@@ -409,18 +433,19 @@
 			});
 			cards().forEach(function (c) { summarize(c); setOpen(c, false); });
 			buildJump(); saveOpen(); markDirty();
-			status.textContent = 'Imported ' + parsed.dishes + (parsed.dishes === 1 ? ' dish' : ' dishes') + '. Check them, then save the menu.';
+			/* translators: %d: number of dishes */
+			status.textContent = sprintf(_n('Imported %d dish. Check it, then save the menu.', 'Imported %d dishes. Check them, then save the menu.', parsed.dishes, 'accessible-restaurant-menus'), parsed.dishes);
 			parsed = null; go.disabled = true; text.value = '';
 		});
 		exp.addEventListener('click', exportCsv);
-		box.appendChild(el('summary', { text: 'Import from a spreadsheet, or download this menu as one' }));
-		box.appendChild(el('p', { 'class': 'description', text: 'Copy rows from Google Sheets or Excel and paste them below, or choose a CSV file. The first row names the columns: Section, Dish, Description, Price, Tags (letters like V, GF), and optionally Price label, Price 2, Price 2 label, Hidden, Featured. Nothing changes until you save the menu.' }));
-		box.appendChild(field('Spreadsheet rows', text));
-		box.appendChild(field('Or choose a file', file));
+		box.appendChild(el('summary', { text: __('Import from a spreadsheet, or download this menu as one', 'accessible-restaurant-menus') }));
+		box.appendChild(el('p', { 'class': 'description', text: __('Copy rows from Google Sheets or Excel and paste them below, or choose a CSV file. The first row names the columns in English: Section, Dish, Description, Price, Tags (letters like V, GF), and optionally Price label, Price 2, Price 2 label, Hidden, Featured. Nothing changes until you save the menu.', 'accessible-restaurant-menus') }));
+		box.appendChild(field(__('Spreadsheet rows', 'accessible-restaurant-menus'), text));
+		box.appendChild(field(__('Or choose a file', 'accessible-restaurant-menus'), file));
 		box.appendChild(el('fieldset', { 'class': 'armenus-io-mode' }, [
-			el('legend', { text: 'Imported dishes' }),
-			el('span', { 'class': 'armenus-check' }, [add, el('label', { 'for': mode + '-a', text: 'Add to this menu (into sections with the same name)' })]),
-			el('span', { 'class': 'armenus-check' }, [rep, el('label', { 'for': mode + '-r', text: 'Replace everything on this menu' })])
+			el('legend', { text: __('Imported dishes', 'accessible-restaurant-menus') }),
+			el('span', { 'class': 'armenus-check' }, [add, el('label', { 'for': mode + '-a', text: __('Add to this menu (into sections with the same name)', 'accessible-restaurant-menus') })]),
+			el('span', { 'class': 'armenus-check' }, [rep, el('label', { 'for': mode + '-r', text: __('Replace everything on this menu', 'accessible-restaurant-menus') })])
 		]));
 		box.appendChild(el('p', { 'class': 'armenus-io-buttons' }, [preview, go]));
 		box.appendChild(status);
@@ -432,7 +457,7 @@
 	var intro = el('textarea', { 'class': 'large-text', rows: '2', value: data.intro || '' });
 	var footer = el('textarea', { 'class': 'large-text', rows: '3', value: data.footer || '' });
 	var sections = el('ol', { 'class': 'armenus-sections' }, data.sections.map(sectionCard));
-	var addSection = el('button', { type: 'button', 'class': 'button button-secondary', text: '+ Add section' });
+	var addSection = el('button', { type: 'button', 'class': 'button button-secondary', text: __('+ Add section', 'accessible-restaurant-menus') });
 	addSection.addEventListener('click', function () {
 		var c = sectionCard();
 		sections.appendChild(c);
@@ -442,26 +467,26 @@
 	/* ---- save bar: stays at the bottom of the screen while the editor is on it ---- */
 	var publish = document.getElementById('publish');
 	var status = el('span', { 'class': 'armenus-status', role: 'status', text: '' });
-	var save = el('button', { type: 'button', 'class': 'button button-primary button-large', text: publish ? publish.value : 'Update' });
+	var save = el('button', { type: 'button', 'class': 'button button-primary button-large', text: publish ? publish.value : __('Update', 'accessible-restaurant-menus') });
 	save.addEventListener('click', function () { if (publish) { publish.click(); } });
 	var barKids = [status];
 	var view = app.getAttribute('data-view');
 	if (view) {
 		barKids.push(el('a', { href: view, 'class': 'button button-large', target: '_blank', rel: 'noopener' }, [
-			document.createTextNode('View menu'), el('span', { 'class': 'screen-reader-text', text: ' (opens in a new tab)' })
+			document.createTextNode(__('View menu', 'accessible-restaurant-menus')), el('span', { 'class': 'screen-reader-text', text: ' ' + __('(opens in a new tab)', 'accessible-restaurant-menus') })
 		]));
 	}
 	barKids.push(save);
 	var bar = el('div', { 'class': 'armenus-savebar' }, barKids);
 	function markDirty() {
-		if (!dirty) { dirty = true; status.textContent = 'Unsaved changes'; bar.classList.add('is-dirty'); }
+		if (!dirty) { dirty = true; status.textContent = __('Unsaved changes', 'accessible-restaurant-menus'); bar.classList.add('is-dirty'); }
 	}
 
 	app.appendChild(jump);
-	app.appendChild(field('Note at the top of the menu (optional)', intro));
+	app.appendChild(field(__('Note at the top of the menu (optional)', 'accessible-restaurant-menus'), intro));
 	app.appendChild(sections);
 	app.appendChild(addSection);
-	app.appendChild(field('Note at the bottom, e.g. gratuity and allergy notices (optional)', footer));
+	app.appendChild(field(__('Note at the bottom, e.g. gratuity and allergy notices (optional)', 'accessible-restaurant-menus'), footer));
 	app.appendChild(importExport());
 
 	app.appendChild(bar);
@@ -504,6 +529,7 @@
 					price: row.querySelector('.armenus-price').value,
 					hidden: row.querySelector('.armenus-hide').checked,
 					featured: row.querySelector('.armenus-featured').checked,
+					soldout: row.querySelector('.armenus-soldout').checked ? (row.getAttribute('data-soldout') || today()) : '',
 					price_label: row.querySelector('.armenus-price-label').value,
 					more: Array.prototype.map.call(row.querySelectorAll('.armenus-price-row'), function (r) {
 						return { label: r.querySelector('.armenus-more-label').value, price: r.querySelector('.armenus-more-price').value };

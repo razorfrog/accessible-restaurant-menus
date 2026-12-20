@@ -117,7 +117,7 @@ class ARMenus_Menus {
 		foreach ( $data['sections'] as &$sec ) {
 			$sec = wp_parse_args( $sec, array( 'title' => '', 'note' => '', 'hidden' => false, 'sub' => false, 'from' => '', 'until' => '', 'items' => array() ) );
 			foreach ( $sec['items'] as &$it ) {
-				$it = wp_parse_args( $it, array( 'name' => '', 'desc' => '', 'price' => '', 'price_label' => '', 'more' => array(), 'tags' => array(), 'hidden' => false, 'featured' => false, 'image' => 0, 'alt' => '' ) );
+				$it = wp_parse_args( $it, array( 'name' => '', 'desc' => '', 'price' => '', 'price_label' => '', 'more' => array(), 'tags' => array(), 'hidden' => false, 'featured' => false, 'image' => 0, 'alt' => '', 'soldout' => '' ) );
 			}
 			unset( $it );
 		}
@@ -150,6 +150,11 @@ class ARMenus_Menus {
 		}
 		$today = wp_date( 'Y-m-d' );
 		return ( empty( $s['from'] ) || $today >= $s['from'] ) && ( empty( $s['until'] ) || $today <= $s['until'] );
+	}
+
+	/** Whether a dish is marked sold out for today (the mark holds the day it was set, site time). */
+	public static function sold_out( $i ) {
+		return ! empty( $i['soldout'] ) && wp_date( 'Y-m-d' ) === $i['soldout'];
 	}
 
 	/** The sections and dishes guests see today: hidden ones and sections outside their dates left out. */
@@ -186,7 +191,7 @@ class ARMenus_Menus {
 			$tags[] = array( 'key' => $key, 'short' => $t[0], 'name' => $t[1] );
 		}
 		?>
-		<p class="description"><?php esc_html_e( 'Long menus start with their sections closed: click Open under a section (or use Jump to) to see its items. Drag the ☰ handles to reorder. "Hide" keeps a dish or section here but takes it off the website (for something sold out or seasonal). Save with the Update button at the bottom of the screen; Revisions lists earlier versions you can go back to.', 'accessible-restaurant-menus' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Long menus start with their sections closed: click Open under a section (or use Jump to) to see its items. Drag the ☰ handles to reorder. "Hide" keeps a dish or section here but takes it off the website (for something seasonal or off the menu for a while); "Sold out today" shows the dish as sold out until midnight, then clears itself. Save with the Update button at the bottom of the screen; Revisions lists earlier versions you can go back to.', 'accessible-restaurant-menus' ); ?></p>
 		<textarea id="armenus-data" name="armenus_data" hidden><?php echo esc_textarea( wp_json_encode( self::data( $post->ID ) ) ); ?></textarea>
 		<?php
 		$page = (int) get_post_meta( $post->ID, self::PAGE, true );
@@ -254,6 +259,10 @@ class ARMenus_Menus {
 			update_post_meta( $post_id, self::LOCATION, sanitize_key( wp_unslash( $_POST['armenus_location'] ) ) );
 		}
 		self::schedule( $post_id );
+		// The menu shows on another page (and in Featured dishes), which a page cache won't clear for a menu edit.
+		if ( 'publish' === $post->post_status ) {
+			self::clear_caches( $post_id );
+		}
 	}
 
 	/* ------------------------------------------------------------------ dated sections and page caches */
@@ -275,6 +284,11 @@ class ARMenus_Menus {
 			}
 			if ( ! empty( $sec['until'] ) ) {
 				$days[] = gmdate( 'Y-m-d', strtotime( $sec['until'] . ' +1 day' ) );
+			}
+			foreach ( $sec['items'] as $i ) {
+				if ( self::sold_out( $i ) ) {
+					$days[] = wp_date( 'Y-m-d', time() + DAY_IN_SECONDS ); // "Sold out today" ends at midnight.
+				}
 			}
 		}
 		$now = time();
@@ -333,11 +347,17 @@ class ARMenus_Menus {
 	 * cache plugin is there. Hook armenus_menu_dates_changed to clear another cache (a CDN, say).
 	 */
 	public static function date_change( $post_id ) {
+		$page = self::clear_caches( $post_id );
+		do_action( 'armenus_menu_dates_changed', (int) $post_id, $page );
+	}
+
+	/** Clear page caches after a menu changes, through whichever cache plugin is there. Returns the menu's page id. */
+	public static function clear_caches( $post_id ) {
 		$page = (int) get_post_meta( $post_id, self::PAGE, true );
 		if ( $page ) {
 			clean_post_cache( $page );
 		}
-		do_action( 'rt_nginx_helper_purge_all' ); // Nginx Helper (GridPane and others).
+		do_action( 'rt_nginx_helper_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Nginx Helper's own hook (GridPane and others).
 		if ( function_exists( 'rocket_clean_domain' ) ) {
 			rocket_clean_domain();
 		}
@@ -347,12 +367,13 @@ class ARMenus_Menus {
 		if ( function_exists( 'wp_cache_clear_cache' ) ) {
 			wp_cache_clear_cache(); // WP Super Cache.
 		}
-		do_action( 'litespeed_purge_all' );
+		do_action( 'litespeed_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache's own hook.
 		if ( function_exists( 'sg_cachepress_purge_cache' ) ) {
 			sg_cachepress_purge_cache();
 		}
-		do_action( 'breeze_clear_all_cache' );
-		do_action( 'armenus_menu_dates_changed', (int) $post_id, $page );
+		do_action( 'breeze_clear_all_cache' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Breeze's own hook.
+		do_action( 'armenus_menu_caches_cleared', (int) $post_id, $page ); // Hook this to clear another cache (a CDN, say).
+		return $page;
 	}
 
 	private static function sanitize( $in ) {
@@ -391,6 +412,8 @@ class ARMenus_Menus {
 					'tags'   => array_values( array_intersect( $tags, isset( $i['tags'] ) && is_array( $i['tags'] ) ? $i['tags'] : array() ) ),
 					'hidden'   => ! empty( $i['hidden'] ),
 					'featured' => ! empty( $i['featured'] ),
+					// The day it was marked sold out; kept only while that day is today.
+					'soldout'  => ( isset( $i['soldout'] ) && wp_date( 'Y-m-d' ) === $date( $i['soldout'] ) ) ? $i['soldout'] : '',
 					'image'    => $image( isset( $i['image'] ) ? $i['image'] : 0 ),
 					'alt'      => sanitize_text_field( isset( $i['alt'] ) ? $i['alt'] : '' ),
 					// A label for the first price ("Glass") and more prices ("Bottle", "$48"), up to six in all.
@@ -429,7 +452,8 @@ class ARMenus_Menus {
 			wp_enqueue_media();
 		}
 		wp_enqueue_style( 'armenus-admin', ARMENUS_URL . 'assets/admin.css', array(), ARMENUS_VERSION );
-		wp_enqueue_script( 'armenus-admin', ARMENUS_URL . 'assets/admin.js', array( 'jquery-ui-sortable' ), ARMENUS_VERSION, true );
+		wp_enqueue_script( 'armenus-admin', ARMENUS_URL . 'assets/admin.js', array( 'jquery-ui-sortable', 'wp-i18n' ), ARMENUS_VERSION, true );
+		wp_set_script_translations( 'armenus-admin', 'accessible-restaurant-menus' );
 	}
 
 	/* ------------------------------------------------------------------ output */
@@ -516,9 +540,10 @@ class ARMenus_Menus {
 
 	/** One dish: name, tags, price, description, and the photo when there is one (after the text, so it's read second). */
 	public static function item_html( $i, $tags, $show_images = true, $tag = 'li', $size = 'thumbnail', $sizes = '(max-width: 600px) 72px, 120px' ) {
-		$i       = wp_parse_args( $i, array( 'name' => '', 'desc' => '', 'price' => '', 'price_label' => '', 'more' => array(), 'tags' => array(), 'image' => 0, 'alt' => '', 'featured' => false ) );
+		$i       = wp_parse_args( $i, array( 'name' => '', 'desc' => '', 'price' => '', 'price_label' => '', 'more' => array(), 'tags' => array(), 'image' => 0, 'alt' => '', 'featured' => false, 'soldout' => '' ) );
+		$sold    = self::sold_out( $i );
 		$photo   = $show_images ? self::photo( $i, $size, $sizes ) : '';
-		$classes = 'armenus-menu__item' . ( $photo ? ' has-photo' : '' ) . ( $i['featured'] ? ' is-featured' : '' );
+		$classes = 'armenus-menu__item' . ( $photo ? ' has-photo' : '' ) . ( $i['featured'] ? ' is-featured' : '' ) . ( $sold ? ' is-soldout' : '' );
 		$html    = '<' . $tag . ' class="' . esc_attr( $classes ) . '">';
 		if ( $photo ) {
 			$html .= '<div class="armenus-menu__body">';
@@ -527,6 +552,9 @@ class ARMenus_Menus {
 		$html .= '<div class="armenus-menu__item-head"><span class="armenus-menu__name">' . esc_html( $i['name'] ) . '</span>';
 		$html .= self::tags_html( $i['tags'], $tags );
 		$html .= self::prices_html( $i );
+		if ( $sold ) {
+			$html .= ' <span class="armenus-menu__soldout">' . esc_html__( 'Sold out', 'accessible-restaurant-menus' ) . '</span>';
+		}
 		$html .= '</div>';
 		$html .= self::paras( $i['desc'], 'armenus-menu__desc' );
 		if ( $photo ) {
@@ -606,7 +634,7 @@ class ARMenus_Menus {
 		foreach ( $menus as $m ) {
 			foreach ( self::visible( self::data( $m->ID ) ) as $sec ) {
 				foreach ( $sec['items'] as $i ) {
-					if ( ! empty( $i['featured'] ) && count( $out ) < $limit ) {
+					if ( ! empty( $i['featured'] ) && ! self::sold_out( $i ) && count( $out ) < $limit ) {
 						$out[] = self::item_html( $i, $tags, 'no' !== $atts['images'], 'li', 'medium_large', '(max-width: 600px) 100vw, 360px' );
 					}
 				}

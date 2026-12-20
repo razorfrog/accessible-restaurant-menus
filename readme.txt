@@ -4,7 +4,7 @@ Tags: restaurant, menu, food menu, accessibility, elementor
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.8.2
+Stable tag: 0.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Restaurant menus your staff can keep up to date, printed as plain, accessible HT
 
 Accessible Restaurant Menus does one job: it puts a restaurant's menus, hours and links on its website in a way every guest can read, and keeps them easy for staff to change. No online ordering, no reservations, no upsell.
 
-**One screen per menu.** Each menu (Lunch, Dinner, Drinks...) is a single form of sections and dishes: name, description, price, dietary tags and an optional photo. Drag to reorder. Hide a dish that's sold out without deleting it. Long menus open folded, with a Jump to list, so staff find the section they need. Every save is kept in Revisions, so a mistake is one click to undo.
+**One screen per menu.** Each menu (Lunch, Dinner, Drinks...) is a single form of sections and dishes: name, description, price, dietary tags and an optional photo. Drag to reorder. Tick "Sold out today" when a dish runs out: the menu says so until midnight, then the mark clears itself. Hide a dish that's off the menu for a while without deleting it. Long menus open folded, with a Jump to list, so staff find the section they need. Every save is kept in Revisions, so a mistake is one click to undo.
 
 **Accessible output.** Sections are real headings and dishes are lists, so screen reader users can move through a menu by section. Prices are announced as prices. Dietary tags show short letters (V, GF) and are read out in full ("Vegetarian", "Gluten free"), and a legend explains them. Links that open a new tab say so.
 
@@ -96,7 +96,15 @@ Elementor: yes, five widgets in the "Restaurant menus" group. Divi and other bui
 
 = My specials still show after their last day =
 
-At midnight (site time) on a special's first day and the day after its last, the plugin clears the page cache through the common cache plugins. A cache it doesn't know about, such as a CDN caching whole pages, needs clearing too: hook the `armenus_menu_dates_changed` action. The dates follow the time zone in Settings › General, so set it to the restaurant's city.
+At midnight (site time) on a special's first day and the day after its last, the plugin clears the page cache through the common cache plugins. A cache it doesn't know about, such as a CDN caching whole pages, needs clearing too: hook the `armenus_menu_caches_cleared` action, which runs after every menu save and every midnight change. The dates follow the time zone in Settings › General, so set it to the restaurant's city.
+
+= How does "Sold out today" work? =
+
+Tick it on a dish when the kitchen runs out. The dish stays on the menu, crossed out and marked "Sold out" in words, and it's left out of Featured dishes. The mark holds today's date (the site's time zone), so at midnight it clears itself and the page cache is cleared with it. Use Hide instead for a dish that's gone for longer.
+
+= Does the menu editor come in other languages? =
+
+Yes, everything in it can be translated, on translate.wordpress.org like any plugin. Spreadsheet column names (Section, Dish, Price...) stay in English so a file works on any site.
 
 = Can guests print a menu? =
 
@@ -131,6 +139,12 @@ Turn off the basic styles in Menus › Settings and style the classes in your th
 == Changelog ==
 
 Newest first. Dates are YYYY-MM-DD.
+
+= 0.9.0 =
+2026-12-19
+* "Sold out today" on each dish: the menu shows it crossed out and marked "Sold out" until midnight (site time), then it clears itself. Sold-out dishes are left out of Featured dishes.
+* Saving a menu now clears the page cache, so changes show straight away on cached sites. Other caches can hook the new armenus_menu_caches_cleared action.
+* The menu editor can be translated (it used to be English only).
 
 = 0.8.2 =
 2026-12-19
