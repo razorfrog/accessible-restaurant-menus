@@ -224,6 +224,12 @@ class ARMenus_Details {
 
 	/** The other locations: updates the one posted, adds a new one (key __new) or deletes one (_delete). */
 	public static function sanitize_locations( $in ) {
+		// The first save of a new option runs this twice (update_option, then add_option), the second
+		// time on our own result: hand that back as it is.
+		static $last = null;
+		if ( null !== $last && $in === $last ) {
+			return $last;
+		}
 		$all = self::extra();
 		if ( ! is_array( $in ) ) {
 			return $all;
@@ -244,6 +250,7 @@ class ARMenus_Details {
 					$slug = $base . '-' . $n;
 				}
 				$all[ $slug ] = $fields;
+				$last         = $all;
 				// Back on the screen, show the location just added.
 				add_filter(
 					'wp_redirect',
@@ -273,6 +280,7 @@ class ARMenus_Details {
 			}
 			$all[ $key ] = $fields;
 		}
+		$last = $all;
 		return $all;
 	}
 
@@ -337,7 +345,7 @@ class ARMenus_Details {
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Restaurant details', 'accessible-restaurant-menus' ); ?></h1>
 			<p><?php esc_html_e( 'The header buttons, footer, hours page and search results all read these. Change them here and every page follows.', 'accessible-restaurant-menus' ); ?></p>
-			<?php settings_errors( self::LOCATIONS ); ?>
+			<?php settings_errors(); ?>
 			<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Locations', 'accessible-restaurant-menus' ); ?>">
 				<?php foreach ( self::locations() as $slug => $label ) : ?>
 					<a class="nav-tab<?php echo $slug === $loc ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( '' === $slug ? $base : add_query_arg( 'loc', $slug, $base ) ); ?>"<?php echo $slug === $loc ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
