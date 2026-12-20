@@ -39,6 +39,7 @@ class ARMenus_Settings {
 				'menus_page'   => 0,     // the page listing all menus, for search engines (0: a page at /menus/)
 				'tags'         => null,  // null: the defaults above
 				'delete_data'  => false, // delete menus and settings when the plugin is deleted
+				'print_images' => false, // dish photos on the printable menu (off saves ink)
 			)
 		);
 	}
@@ -92,6 +93,7 @@ class ARMenus_Settings {
 			'staff_view'  => ! empty( $in['staff_view'] ),
 			'menus_page'  => isset( $in['menus_page'] ) ? absint( $in['menus_page'] ) : 0,
 			'delete_data' => ! empty( $in['delete_data'] ),
+			'print_images' => ! empty( $in['print_images'] ),
 			'tags'        => array(),
 		);
 		if ( ! empty( $in['tags'] ) && is_array( $in['tags'] ) ) {
@@ -160,6 +162,10 @@ class ARMenus_Settings {
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Styles', 'accessible-restaurant-menus' ); ?></th>
 						<td><label><input type="checkbox" name="<?php echo esc_attr( $name( 'styles' ) ); ?>" value="1" <?php checked( $s['styles'] ); ?>> <?php esc_html_e( 'Load basic menu styles (turn off if your theme styles the menus itself)', 'accessible-restaurant-menus' ); ?></label></td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Printable menu', 'accessible-restaurant-menus' ); ?></th>
+						<td><label><input type="checkbox" name="<?php echo esc_attr( $name( 'print_images' ) ); ?>" value="1" <?php checked( $s['print_images'] ); ?>> <?php esc_html_e( 'Show dish photos on the printable menu (off saves ink)', 'accessible-restaurant-menus' ); ?></label></td>
 					</tr>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Menu editors', 'accessible-restaurant-menus' ); ?></th>

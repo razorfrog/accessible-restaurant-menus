@@ -6,6 +6,7 @@
  *
  * [armenus_menu menu="dinner"]        one menu (slug or ID): sections as headings, dishes as a list
  * [armenus_menu_links]                links to every menu that has a page, the current one marked
+ * [armenus_menu ... print="yes"]       adds a "Print this menu" link to the printable page (class-armenus-print.php)
  * [armenus_menu_legend]               what the dietary letters mean
  * [armenus_featured menu="" limit="6"] the dishes marked Featured (one menu, or all), with their photos
  */
@@ -228,7 +229,7 @@ class ARMenus_Menus {
 
 	/* ------------------------------------------------------------------ output */
 
-	private static function find( $menu ) {
+	public static function find( $menu ) {
 		if ( is_numeric( $menu ) ) {
 			$post = get_post( (int) $menu );
 		} else {
@@ -252,7 +253,7 @@ class ARMenus_Menus {
 	}
 
 	public static function sc_menu( $atts ) {
-		$atts = shortcode_atts( array( 'menu' => '', 'heading' => '2', 'title' => 'no', 'images' => 'yes' ), $atts, 'armenus_menu' );
+		$atts = shortcode_atts( array( 'menu' => '', 'heading' => '2', 'title' => 'no', 'images' => 'yes', 'print' => 'no' ), $atts, 'armenus_menu' );
 		$show_images = 'no' !== $atts['images'];
 		$post = self::find( $atts['menu'] );
 		if ( ! $post ) {
@@ -266,7 +267,8 @@ class ARMenus_Menus {
 		$slug  = sanitize_html_class( $post->post_name );
 		self::$printed[ $post->ID ] = $data;
 
-		$html = '<div class="armenus-menu armenus-menu--' . esc_attr( $slug ) . '">';
+		$html = 'yes' === $atts['print'] ? ARMenus_Print::link( $post ) : '';
+		$html .= '<div class="armenus-menu armenus-menu--' . esc_attr( $slug ) . '">';
 		if ( 'yes' === $atts['title'] ) {
 			$html .= '<' . $hi . ' class="armenus-menu__title">' . esc_html( get_the_title( $post ) ) . '</' . $hi . '>';
 			$hi    = 'h' . min( 6, $h + 1 );

@@ -1,0 +1,41 @@
+/* The printable menu (Accessible Restaurant Menus). One column, black on white, nothing split across pages. */
+@page { margin: 0.6in; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: #111; font: 11pt/1.4 Georgia, "Times New Roman", serif; }
+main { max-width: 7in; margin: 0 auto; padding: 1.5rem 1rem 2rem; }
+h1, h2, h3, h4, h5 { font-weight: 700; line-height: 1.2; break-after: avoid; }
+.armenus-print__tools { display: flex; gap: 1rem; align-items: center; justify-content: center; padding: .75rem; background: #f2f2f2; border-bottom: 1px solid #ccc; font: 16px/1.4 system-ui, sans-serif; }
+.armenus-print__tools button { font: inherit; padding: .45rem 1rem; border: 2px solid #111; border-radius: 4px; background: #111; color: #fff; cursor: pointer; }
+.armenus-print__tools a { color: #111; }
+.armenus-print__tools :focus-visible { outline: 3px solid #1a5fb4; outline-offset: 2px; }
+.armenus-print__header { text-align: center; border-bottom: 2px solid #111; padding-bottom: .6rem; margin-bottom: 1rem; }
+.armenus-print__name { font-size: 1.6em; font-weight: 700; margin: 0; letter-spacing: .02em; }
+.armenus-print__contact { margin: .2rem 0 0; }
+.armenus-print__header h1 { font-size: 1.3em; margin: .6rem 0 0; text-transform: uppercase; letter-spacing: .12em; }
+.armenus-menu__intro, .armenus-menu__section-note, .armenus-menu__footer { font-style: italic; margin: 0 0 .6rem; }
+.armenus-menu__section { margin: 0 0 1rem; }
+.armenus-menu__section-title { font-size: 1.15em; margin: 1rem 0 .4rem; border-bottom: 1px solid #999; padding-bottom: .15rem; }
+.armenus-menu__section--sub .armenus-menu__section-title { font-size: 1em; border: 0; }
+.armenus-menu__items { list-style: none; margin: 0; padding: 0; }
+.armenus-menu__item { break-inside: avoid; margin: 0 0 .45rem; }
+.armenus-menu__item.has-photo { display: grid; grid-template-columns: 1fr 0.9in; gap: 0 .8rem; }
+.armenus-menu__img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.armenus-menu__item-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .4rem; }
+.armenus-menu__name { font-weight: 700; }
+.armenus-menu__tags { display: inline-flex; gap: .25rem; list-style: none; margin: 0; padding: 0; }
+.armenus-menu__tag { display: inline-block; border: 1px solid #111; border-radius: 3px; padding: 0 .25em; font: 7.5pt/1.4 system-ui, sans-serif; }
+.armenus-menu__price { margin-left: auto; font-weight: 700; }
+.armenus-menu__desc { margin: .05rem 0 0; }
+.armenus-print__footer { border-top: 1px solid #999; margin-top: 1.2rem; padding-top: .6rem; font-size: .9em; break-inside: avoid; }
+.armenus-print__legend { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: 0 0 .6rem; padding: 0; }
+.armenus-print__hours-title { font-size: 1em; margin: .4rem 0 .2rem; }
+.armenus-hours { display: grid; grid-template-columns: max-content 1fr; gap: 0 1.2em; margin: 0; }
+.armenus-hours__row { display: contents; }
+.armenus-hours dt { font-weight: 700; }
+.armenus-hours dd { margin: 0; }
+.armenus-hours__note { margin: .2rem 0 0; }
+.armenus-print__updated { margin: .6rem 0 0; color: #333; }
+@media print {
+	.armenus-print__tools { display: none; }
+	main { max-width: none; padding: 0; }
+}

@@ -54,6 +54,12 @@
 							label: __( 'Show dish photos', domain ),
 							checked: a.showImages,
 							onChange: function ( v ) { props.setAttributes( { showImages: v } ); }
+						} ),
+						el( c.ToggleControl, {
+							label: __( 'Show a "Print this menu" link', domain ),
+							help: __( 'Opens a plain printable page with your hours and address.', domain ),
+							checked: a.showPrint,
+							onChange: function ( v ) { props.setAttributes( { showPrint: v } ); }
 						} )
 					)
 				),

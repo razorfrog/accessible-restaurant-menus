@@ -4,7 +4,7 @@ Tags: restaurant, menu, food menu, accessibility, schema
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.5.1
+Stable tag: 0.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,8 @@ Accessible Restaurant Menus does one job: it puts a restaurant's menus, hours an
 
 **Photos and featured dishes.** Add a photo to any dish from the Media Library, with a description for screen readers kept right beside it. Tick Featured on the dishes you want to show off and the Featured dishes block lists them as cards, for a home page or a specials section. Menus without photos stay as clean text.
 
+**Ready to print.** Turn on the "Print this menu" link and guests get a plain, one-column version of the menu with your address, phone, hours, the dietary legend and the date it was last updated, laid out so no dish splits across pages. Printing the normal menu page works too: the menu links and photos are left off the paper.
+
 **Your theme decides the look.** The output is clean HTML with clear class names. Basic styles come with it and can be switched off when the theme styles the menus itself.
 
 **Hours, address and links in one place.** Menus › Hours & details holds the opening hours, address, phone and outside links (reservations, ordering, gift cards, social profiles). Blocks and shortcodes print them anywhere, so the header, footer and contact page always agree. A link left empty simply doesn't show.
@@ -30,7 +32,7 @@ Accessible Restaurant Menus does one job: it puts a restaurant's menus, hours an
 
 = Blocks =
 
-* **Restaurant menu**: one menu, with a choice of heading level and whether to show dish photos.
+* **Restaurant menu**: one menu, with a choice of heading level, whether to show dish photos, and an optional "Print this menu" link.
 * **Featured dishes**: the dishes marked Featured, from one menu or all of them.
 * **Menu links**: links between the menu pages, with the current one marked.
 * **Dietary legend**: what the dietary tags mean.
@@ -40,7 +42,7 @@ Accessible Restaurant Menus does one job: it puts a restaurant's menus, hours an
 
 The same output is available as shortcodes (also WPBakery elements under "Restaurant"):
 
-* `[armenus_menu menu="dinner" heading="2" title="no" images="yes"]`
+* `[armenus_menu menu="dinner" heading="2" title="no" images="yes" print="no"]`
 * `[armenus_featured menu="" limit="6" images="yes"]`
 * `[armenus_menu_links]`
 * `[armenus_menu_legend]`
@@ -65,6 +67,14 @@ Yes, in Menus › Settings: a short label shown beside the dish and the full nam
 = How do dish photos work for screen reader users? =
 
 Each photo has a description field on the dish, filled from the photo's alt text in the Media Library when you pick it. Write what the photo shows; leave it empty when the dish name beside it says enough, and screen readers skip the photo. The photo comes after the dish's text in the page, so the name and price are read first.
+
+= Can guests print a menu? =
+
+Yes. Turn on "Print this menu" on the Restaurant menu block (or add `print="yes"` to the shortcode). The link opens a plain printable page for that menu, at `/?armenus_print=dinner`, and brings up the print dialog. Search engines are asked not to index it. Photos are left off to save ink unless you turn them on in Menus › Settings.
+
+= What happens to my menus if I delete the plugin? =
+
+They stay, so reinstalling brings everything back. To remove the menus, restaurant details, the Menu editor role and the settings when the plugin is deleted, tick "Delete all menus, restaurant details and these settings" in Menus › Settings first. Photos stay in the Media Library either way, and users who had the Menu editor role are left without a role.
 
 = Does it do online ordering or reservations? =
 
@@ -91,6 +101,12 @@ They stay in the database, so reinstalling brings them back. To delete everythin
 == Changelog ==
 
 Newest first. Dates are YYYY-MM-DD.
+
+= 0.6.0 =
+2026-12-19
+* Printable menu: a "Print this menu" link (block switch, `print="yes"`, WPBakery option) opens a plain page with the menu, address, phone, hours, dietary legend and last-updated date.
+* Print styles for the normal menu page: menu links and photos left off, dishes kept whole.
+* Setting to show dish photos on the printable menu.
 
 = 0.5.1 =
 2026-12-19

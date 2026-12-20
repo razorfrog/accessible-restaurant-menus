@@ -39,6 +39,7 @@ class ARMenus_Blocks {
 					'heading'   => array( 'type' => 'number', 'default' => 2 ),
 					'showTitle' => array( 'type' => 'boolean', 'default' => false ),
 					'showImages' => array( 'type' => 'boolean', 'default' => true ),
+					'showPrint'  => array( 'type' => 'boolean', 'default' => false ),
 				),
 				'render_callback' => array( __CLASS__, 'render_menu' ),
 			)
@@ -88,7 +89,7 @@ class ARMenus_Blocks {
 	}
 
 	public static function render_menu( $attrs ) {
-		$attrs = wp_parse_args( (array) $attrs, array( 'menu' => '', 'heading' => 2, 'showTitle' => false, 'showImages' => true ) );
+		$attrs = wp_parse_args( (array) $attrs, array( 'menu' => '', 'heading' => 2, 'showTitle' => false, 'showImages' => true, 'showPrint' => false ) );
 		if ( '' === $attrs['menu'] ) {
 			return '';
 		}
@@ -99,6 +100,7 @@ class ARMenus_Blocks {
 					'heading' => (string) (int) $attrs['heading'],
 					'title'   => $attrs['showTitle'] ? 'yes' : 'no',
 					'images'  => $attrs['showImages'] ? 'yes' : 'no',
+					'print'   => $attrs['showPrint'] ? 'yes' : 'no',
 				)
 			),
 			'armenus-block'

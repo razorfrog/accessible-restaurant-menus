@@ -22,7 +22,7 @@ class ARMenus_Front {
 		}
 		$src = ARMenus_Settings::get()['styles'] ? ARMENUS_URL . 'assets/menu.css' : false;
 		wp_register_style( 'armenus', $src, array(), ARMENUS_VERSION );
-		wp_add_inline_style( 'armenus', self::SR_CSS );
+		wp_add_inline_style( 'armenus', self::SR_CSS . ARMenus_Print::PAGE_CSS );
 	}
 
 	/** Called by every shortcode and block that prints something. */

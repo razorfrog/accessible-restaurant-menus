@@ -73,3 +73,12 @@ GPL-2.0-or-later.
 `.wordpress-org/` holds the banner, icon and screenshots (screenshot-N.png matches the numbered list in
 `readme.txt`). They go in the plugin's SVN `assets/` folder, not in the zip. The screenshots come from a
 made-up restaurant on a stock WordPress test site with the default block theme.
+
+## Printing
+
+`[armenus_menu ... print="yes"]` (or the block's "Print this menu" switch) adds a link to
+`/?armenus_print=<menu slug>&print=1`: a standalone page (no theme) with the restaurant name, address,
+phone, the menu, the legend of the tags it uses, hours and the last-updated date, which opens the print
+dialog. Without `&print=1` it's the same page with no dialog. It sends `noindex` and a canonical link to
+the menu's page. Its CSS is `assets/print.css`. Normal menu pages also get a small `@media print` block
+(inline, always loaded): menu links, the print link and photos hidden, dishes kept whole.

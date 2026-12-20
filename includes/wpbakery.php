@@ -33,6 +33,7 @@ function armenus_wpbakery_elements() {
 				array( 'type' => 'dropdown', 'heading' => __( 'Show the menu name as a heading', 'accessible-restaurant-menus' ), 'param_name' => 'title', 'value' => array( __( 'No', 'accessible-restaurant-menus' ) => 'no', __( 'Yes', 'accessible-restaurant-menus' ) => 'yes' ) ),
 				array( 'type' => 'dropdown', 'heading' => __( 'Heading level of the sections', 'accessible-restaurant-menus' ), 'param_name' => 'heading', 'value' => array( 'H2' => '2', 'H3' => '3', 'H4' => '4' ), 'description' => __( 'H2 when the page title is the only heading above the menu.', 'accessible-restaurant-menus' ) ),
 				array( 'type' => 'dropdown', 'heading' => __( 'Dish photos', 'accessible-restaurant-menus' ), 'param_name' => 'images', 'value' => array( __( 'Show', 'accessible-restaurant-menus' ) => 'yes', __( 'Hide', 'accessible-restaurant-menus' ) => 'no' ) ),
+				array( 'type' => 'dropdown', 'heading' => __( 'Print this menu link', 'accessible-restaurant-menus' ), 'param_name' => 'print', 'value' => array( __( 'No', 'accessible-restaurant-menus' ) => 'no', __( 'Yes', 'accessible-restaurant-menus' ) => 'yes' ) ),
 			),
 		)
 	);
