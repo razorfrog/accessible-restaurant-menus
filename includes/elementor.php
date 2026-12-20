@@ -36,6 +36,11 @@ function armenus_elementor_widgets( $widgets ) {
 		public function get_keywords() {
 			return array( 'menu', 'restaurant', 'food', 'dishes' );
 		}
+		/** So Elementor loads the menu styles in its editor preview too, where widgets are drawn after the head. */
+		public function get_style_depends() {
+			ARMenus_Front::register();
+			return array( 'armenus' );
+		}
 		protected function switch_control( $id, $label, $default ) {
 			$this->add_control(
 				$id,
