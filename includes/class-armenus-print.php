@@ -60,13 +60,9 @@ class ARMenus_Print {
 
 		// Only the dietary tags this menu uses go in the legend.
 		$used = array();
-		foreach ( $data['sections'] as $s ) {
-			if ( empty( $s['hidden'] ) ) {
-				foreach ( $s['items'] as $i ) {
-					if ( empty( $i['hidden'] ) ) {
-						$used = array_merge( $used, (array) $i['tags'] );
-					}
-				}
+		foreach ( ARMenus_Menus::visible( $data ) as $s ) {
+			foreach ( $s['items'] as $i ) {
+				$used = array_merge( $used, (array) $i['tags'] );
 			}
 		}
 		$legend = '';

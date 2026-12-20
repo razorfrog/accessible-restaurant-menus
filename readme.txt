@@ -1,10 +1,10 @@
 === Accessible Restaurant Menus ===
 Contributors: razorfrog
-Tags: restaurant, menu, food menu, accessibility, schema
+Tags: restaurant, menu, food menu, accessibility, elementor
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.6.0
+Stable tag: 0.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,10 @@ Accessible Restaurant Menus does one job: it puts a restaurant's menus, hours an
 
 **Photos and featured dishes.** Add a photo to any dish from the Media Library, with a description for screen readers kept right beside it. Tick Featured on the dishes you want to show off and the Featured dishes block lists them as cards, for a home page or a specials section. Menus without photos stay as clean text.
 
+**Wine lists and specials.** A dish can have up to six prices with labels (glass and bottle, small and large). A section can be set to show only between two dates, so staff can set up next week's specials now and they appear and disappear on their own.
+
+**Bring a menu in from a spreadsheet.** Paste rows from Google Sheets or Excel, or choose a CSV file, and the editor adds the sections and dishes for you to check and save. Any menu can also be downloaded as a CSV.
+
 **Ready to print.** Turn on the "Print this menu" link and guests get a plain, one-column version of the menu with your address, phone, hours, the dietary legend and the date it was last updated, laid out so no dish splits across pages. Printing the normal menu page works too: the menu links and photos are left off the paper.
 
 **Your theme decides the look.** The output is clean HTML with clear class names. Basic styles come with it and can be switched off when the theme styles the menus itself.
@@ -34,6 +38,8 @@ Accessible Restaurant Menus does one job: it puts a restaurant's menus, hours an
 
 * **Restaurant menu**: one menu, with a choice of heading level, whether to show dish photos, and an optional "Print this menu" link.
 * **Featured dishes**: the dishes marked Featured, from one menu or all of them.
+
+The same five are Elementor widgets (in a "Restaurant menus" group) and WPBakery elements. In Divi or any other builder, use the shortcodes below in a text or code module.
 * **Menu links**: links between the menu pages, with the current one marked.
 * **Dietary legend**: what the dietary tags mean.
 * **Opening hours**: the hours, with an optional note.
@@ -68,6 +74,22 @@ Yes, in Menus › Settings: a short label shown beside the dish and the full nam
 
 Each photo has a description field on the dish, filled from the photo's alt text in the Media Library when you pick it. Write what the photo shows; leave it empty when the dish name beside it says enough, and screen readers skip the photo. The photo comes after the dish's text in the page, so the name and price are read first.
 
+= How do I show a glass and a bottle price? =
+
+In the dish, press "+ Add another price". A Label field appears for the first price ("Glass") and a new row for the next ("Bottle", "$48"). Guests see "Glass $12 / Bottle $48"; screen readers hear each as a price.
+
+= How do specials with dates work? =
+
+Tick "Only between dates (specials)" on a section and pick the first day, the last day or both. The section shows only on those days, in your site's time zone, and the editor says whether it's showing now. If your site uses a page cache, the change shows once that page's cache refreshes.
+
+= What does the spreadsheet need to look like? =
+
+One row per dish, with a first row naming the columns: Section, Dish, Description, Price, Tags. Optional columns: Price label, Price 2, Price 2 label (up to Price 6), Hidden, Featured. Tags are the short letters (V, GF) or their names, separated by commas. A row with no Section goes into the section above it. Choose "Add to this menu" to add dishes, or "Replace everything on this menu". Nothing changes until you save. "Download this menu as a spreadsheet" gives a CSV in the same layout.
+
+= Does it work with Elementor or Divi? =
+
+Elementor: yes, five widgets in the "Restaurant menus" group. Divi and other builders: put a shortcode in a text or code module, for example `[armenus_menu menu="dinner"]`.
+
 = Can guests print a menu? =
 
 Yes. Turn on "Print this menu" on the Restaurant menu block (or add `print="yes"` to the shortcode). The link opens a plain printable page for that menu, at `/?armenus_print=dinner`, and brings up the print dialog. Search engines are asked not to index it. Photos are left off to save ink unless you turn them on in Menus › Settings.
@@ -101,6 +123,13 @@ They stay in the database, so reinstalling brings them back. To delete everythin
 == Changelog ==
 
 Newest first. Dates are YYYY-MM-DD.
+
+= 0.7.0 =
+2026-12-19
+* Several prices per dish, with labels (glass and bottle, small and large).
+* Sections can show only between two dates, for specials.
+* Import sections and dishes from a spreadsheet (paste or CSV file), and download any menu as a CSV.
+* Elementor widgets: Restaurant menu, Featured dishes, Menu links, Dietary legend and Opening hours.
 
 = 0.6.0 =
 2026-12-19

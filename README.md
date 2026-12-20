@@ -82,3 +82,14 @@ phone, the menu, the legend of the tags it uses, hours and the last-updated date
 dialog. Without `&print=1` it's the same page with no dialog. It sends `noindex` and a canonical link to
 the menu's page. Its CSS is `assets/print.css`. Normal menu pages also get a small `@media print` block
 (inline, always loaded): menu links, the print link and photos hidden, dishes kept whole.
+
+## Data added in 0.7.0
+
+- Dish: `price_label` (label for the first price) and `more` (up to five `{label, price}` rows). Output is
+  `.armenus-menu__prices` holding one `.armenus-menu__price` (with `.armenus-menu__price-label`) per price.
+- Section: `from` and `until` (`YYYY-MM-DD`, site time zone, both inclusive). `ARMenus_Menus::visible()` is
+  the one place that decides what guests see (hidden dishes, hidden sections, sections outside their dates);
+  the menu, schema, Featured dishes and the printable page all use it.
+- Spreadsheet import and CSV export run in the browser (`assets/admin.js`), filling the editor; nothing is
+  saved until the menu is.
+- Elementor widgets are in `includes/elementor.php` (loaded on `elementor/widgets/register` only).

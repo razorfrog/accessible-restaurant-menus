@@ -95,7 +95,44 @@ class ARMenus_Menus {
 		$data = $raw ? json_decode( $raw, true ) : array();
 		$data = is_array( $data ) ? $data : array();
 		$data = wp_parse_args( $data, array( 'intro' => '', 'footer' => '', 'sections' => array() ) );
+		foreach ( $data['sections'] as &$sec ) {
+			$sec = wp_parse_args( $sec, array( 'title' => '', 'note' => '', 'hidden' => false, 'sub' => false, 'from' => '', 'until' => '', 'items' => array() ) );
+			foreach ( $sec['items'] as &$it ) {
+				$it = wp_parse_args( $it, array( 'name' => '', 'desc' => '', 'price' => '', 'price_label' => '', 'more' => array(), 'tags' => array(), 'hidden' => false, 'featured' => false, 'image' => 0, 'alt' => '' ) );
+			}
+			unset( $it );
+		}
+		unset( $sec );
 		return $data;
+	}
+
+	/** Whether a section shows today: not hidden, and inside its dates (site time zone) if it has any. */
+	public static function section_live( $s ) {
+		if ( ! empty( $s['hidden'] ) ) {
+			return false;
+		}
+		$today = wp_date( 'Y-m-d' );
+		return ( empty( $s['from'] ) || $today >= $s['from'] ) && ( empty( $s['until'] ) || $today <= $s['until'] );
+	}
+
+	/** The sections and dishes guests see today: hidden ones and sections outside their dates left out. */
+	public static function visible( $data ) {
+		$out = array();
+		foreach ( $data['sections'] as $n => $s ) {
+			if ( ! self::section_live( $s ) ) {
+				continue;
+			}
+			$s['items'] = array_values(
+				array_filter(
+					$s['items'],
+					function ( $i ) {
+						return empty( $i['hidden'] );
+					}
+				)
+			);
+			$out[ $n ] = $s;
+		}
+		return $out;
 	}
 
 	/* ------------------------------------------------------------------ edit screen */
@@ -177,6 +214,10 @@ class ARMenus_Menus {
 		$text = function ( $v ) {
 			return is_string( $v ) ? sanitize_textarea_field( $v ) : '';
 		};
+		// Section dates: YYYY-MM-DD or empty.
+		$date = function ( $v ) {
+			return is_string( $v ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $v ) ? $v : '';
+		};
 		$out = array(
 			'intro'    => $text( isset( $in['intro'] ) ? $in['intro'] : '' ),
 			'footer'   => $text( isset( $in['footer'] ) ? $in['footer'] : '' ),
@@ -188,6 +229,8 @@ class ARMenus_Menus {
 				'note'   => $text( isset( $s['note'] ) ? $s['note'] : '' ),
 				'hidden' => ! empty( $s['hidden'] ),
 				'sub'    => ! empty( $s['sub'] ),
+				'from'   => $date( isset( $s['from'] ) ? $s['from'] : '' ),
+				'until'  => $date( isset( $s['until'] ) ? $s['until'] : '' ),
 				'items'  => array(),
 			);
 			foreach ( isset( $s['items'] ) && is_array( $s['items'] ) ? $s['items'] : array() as $i ) {
@@ -200,7 +243,19 @@ class ARMenus_Menus {
 					'featured' => ! empty( $i['featured'] ),
 					'image'    => $image( isset( $i['image'] ) ? $i['image'] : 0 ),
 					'alt'      => sanitize_text_field( isset( $i['alt'] ) ? $i['alt'] : '' ),
+					// A label for the first price ("Glass") and more prices ("Bottle", "$48"), up to six in all.
+					'price_label' => sanitize_text_field( isset( $i['price_label'] ) ? $i['price_label'] : '' ),
+					'more'        => array(),
 				);
+				foreach ( isset( $i['more'] ) && is_array( $i['more'] ) ? array_slice( $i['more'], 0, 5 ) : array() as $m ) {
+					$row = array(
+						'label' => sanitize_text_field( isset( $m['label'] ) ? $m['label'] : '' ),
+						'price' => sanitize_text_field( isset( $m['price'] ) ? $m['price'] : '' ),
+					);
+					if ( '' !== $row['label'] || '' !== $row['price'] ) {
+						$item['more'][] = $row;
+					}
+				}
 				if ( ! $item['image'] ) {
 					$item['alt'] = '';
 				}
@@ -274,16 +329,8 @@ class ARMenus_Menus {
 			$hi    = 'h' . min( 6, $h + 1 );
 		}
 		$html .= self::paras( $data['intro'], 'armenus-menu__intro' );
-		foreach ( $data['sections'] as $n => $s ) {
-			if ( ! empty( $s['hidden'] ) ) {
-				continue;
-			}
-			$items = array_filter(
-				$s['items'],
-				function ( $i ) {
-					return empty( $i['hidden'] );
-				}
-			);
+		foreach ( self::visible( $data ) as $n => $s ) {
+			$items = $s['items'];
 			// A subsection (e.g. "Bubbles" under "Wine List") gets a heading one level down.
 			$sub   = ! empty( $s['sub'] );
 			$sh    = $sub ? 'h' . min( 6, (int) substr( $hi, 1 ) + 1 ) : $hi;
@@ -307,7 +354,7 @@ class ARMenus_Menus {
 
 	/** One dish: name, tags, price, description, and the photo when there is one (after the text, so it's read second). */
 	public static function item_html( $i, $tags, $show_images = true, $tag = 'li', $size = 'thumbnail', $sizes = '(max-width: 600px) 72px, 120px' ) {
-		$i       = wp_parse_args( $i, array( 'name' => '', 'desc' => '', 'price' => '', 'tags' => array(), 'image' => 0, 'alt' => '', 'featured' => false ) );
+		$i       = wp_parse_args( $i, array( 'name' => '', 'desc' => '', 'price' => '', 'price_label' => '', 'more' => array(), 'tags' => array(), 'image' => 0, 'alt' => '', 'featured' => false ) );
 		$photo   = $show_images ? self::photo( $i, $size, $sizes ) : '';
 		$classes = 'armenus-menu__item' . ( $photo ? ' has-photo' : '' ) . ( $i['featured'] ? ' is-featured' : '' );
 		$html    = '<' . $tag . ' class="' . esc_attr( $classes ) . '">';
@@ -317,15 +364,39 @@ class ARMenus_Menus {
 		// Name, then the dietary tags beside it, then the price: one line where it fits.
 		$html .= '<div class="armenus-menu__item-head"><span class="armenus-menu__name">' . esc_html( $i['name'] ) . '</span>';
 		$html .= self::tags_html( $i['tags'], $tags );
-		if ( '' !== $i['price'] ) {
-			$html .= ' <span class="armenus-menu__price">' . ARMenus_Front::sr( __( 'Price:', 'accessible-restaurant-menus' ) . ' ' ) . esc_html( $i['price'] ) . '</span>';
-		}
+		$html .= self::prices_html( $i );
 		$html .= '</div>';
 		$html .= self::paras( $i['desc'], 'armenus-menu__desc' );
 		if ( $photo ) {
 			$html .= '</div>' . $photo;
 		}
 		return $html . '</' . $tag . '>';
+	}
+
+	/**
+	 * One price, or several with labels ("Glass $12 / Bottle $48"). Each says "Price:" to screen readers;
+	 * the slashes between them are visual only.
+	 */
+	private static function prices_html( $i ) {
+		$rows = array();
+		if ( '' !== $i['price'] || '' !== $i['price_label'] ) {
+			$rows[] = array( 'label' => $i['price_label'], 'price' => $i['price'] );
+		}
+		foreach ( (array) $i['more'] as $m ) {
+			$rows[] = wp_parse_args( $m, array( 'label' => '', 'price' => '' ) );
+		}
+		if ( ! $rows ) {
+			return '';
+		}
+		$parts = array();
+		foreach ( $rows as $r ) {
+			$label   = '' !== $r['label'] ? '<span class="armenus-menu__price-label">' . esc_html( $r['label'] ) . '</span> ' : '';
+			$parts[] = '<span class="armenus-menu__price">' . ARMenus_Front::sr( __( 'Price:', 'accessible-restaurant-menus' ) . ' ' ) . $label . esc_html( $r['price'] ) . '</span>';
+		}
+		if ( 1 === count( $parts ) ) {
+			return ' ' . $parts[0];
+		}
+		return ' <span class="armenus-menu__prices">' . implode( '<span class="armenus-menu__price-sep" aria-hidden="true"> / </span>', $parts ) . '</span>';
 	}
 
 	private static function tags_html( $keys, $tags ) {
@@ -371,12 +442,9 @@ class ARMenus_Menus {
 		$tags  = self::tags();
 		$out   = array();
 		foreach ( $menus as $m ) {
-			foreach ( self::data( $m->ID )['sections'] as $sec ) {
-				if ( ! empty( $sec['hidden'] ) ) {
-					continue;
-				}
+			foreach ( self::visible( self::data( $m->ID ) ) as $sec ) {
 				foreach ( $sec['items'] as $i ) {
-					if ( ! empty( $i['featured'] ) && empty( $i['hidden'] ) && count( $out ) < $limit ) {
+					if ( ! empty( $i['featured'] ) && count( $out ) < $limit ) {
 						$out[] = self::item_html( $i, $tags, 'no' !== $atts['images'], 'li', 'medium_large', '(max-width: 600px) 100vw, 360px' );
 					}
 				}
@@ -431,15 +499,9 @@ class ARMenus_Menus {
 				'name'  => get_the_title( $post_id ),
 				'url'   => $page ? get_permalink( $page ) : get_permalink(),
 			);
-			foreach ( $data['sections'] as $s ) {
-				if ( ! empty( $s['hidden'] ) ) {
-					continue;
-				}
+			foreach ( self::visible( $data ) as $s ) {
 				$section = array( '@type' => 'MenuSection', 'name' => $s['title'], 'hasMenuItem' => array() );
 				foreach ( $s['items'] as $i ) {
-					if ( ! empty( $i['hidden'] ) ) {
-						continue;
-					}
 					$item = array( '@type' => 'MenuItem', 'name' => $i['name'] );
 					if ( '' !== $i['desc'] ) {
 						$item['description'] = $i['desc'];
