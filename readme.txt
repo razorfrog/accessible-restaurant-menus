@@ -151,6 +151,7 @@ Newest first. Dates are YYYY-MM-DD.
 = 0.9.5 =
 2026-12-20
 * Menu links can be a sidebar: in Menus › Settings (or style="sidebar" on the shortcode), the links become a sidebar beside the menu that follows them, listing that menu's sections under it and marking the one being read, and a dropdown that stays at the top of the screen on phones. Jumps to a section land below a sticky header (themes set --armenus-nav-top). Its CSS and script load only on pages that use it.
+* Settings page: the Razorfrog sidebar (help, reviews, our other free plugins), as in Razorfrog's other plugins.
 
 = 0.9.4 =
 2026-12-20

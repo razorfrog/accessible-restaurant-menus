@@ -94,3 +94,90 @@
 #armenus-app .button-link:not(.armenus-remove):not(.armenus-toggle), #armenus-app .armenus-photo-remove { color: #0a4b78; }
 #armenus-app .armenus-photo-remove { color: #8a2424; }
 #armenus-app .armenus-io-mode .armenus-check { display: flex; min-height: 32px; }
+
+/* Settings page: the Razorfrog sidebar beside the settings (same as Razorfrog's other plugins). */
+.armenus-settings-layout {
+	display: flex;
+	align-items: flex-start;
+	gap: 24px;
+}
+
+.armenus-settings-main {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.armenus-sidebar {
+	flex: 0 0 280px;
+	margin-top: 20px;
+}
+
+.armenus-box {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	padding: 16px;
+	margin-bottom: 16px;
+}
+
+.armenus-box h2 {
+	font-size: 14px;
+	margin: 0 0 10px;
+}
+
+.armenus-about {
+	border-top: 4px solid #1aa38c;
+}
+
+.armenus-logo {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 16px;
+	font-weight: 600;
+	color: #1d2327;
+	text-decoration: none;
+}
+
+.armenus-logo img {
+	border-radius: 8px;
+}
+
+.armenus-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-bottom: 0;
+}
+
+.armenus-plugins {
+	margin: 0;
+}
+
+.armenus-plugins li {
+	margin: 0 0 10px;
+}
+
+.armenus-plugins li:last-child {
+	margin-bottom: 0;
+}
+
+.armenus-plugins a {
+	font-weight: 600;
+}
+
+.armenus-plugins span {
+	display: block;
+	color: #646970;
+	font-size: 12px;
+}
+
+@media screen and (max-width: 960px) {
+	.armenus-settings-layout {
+		display: block;
+	}
+
+	.armenus-sidebar {
+		max-width: 520px;
+	}
+}

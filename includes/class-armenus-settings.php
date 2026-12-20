@@ -14,6 +14,7 @@ class ARMenus_Settings {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'admin_menu' ), 20 );
 		add_action( 'admin_init', array( __CLASS__, 'register_setting' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'admin_assets' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( ARMENUS_FILE ), array( __CLASS__, 'action_links' ) );
 	}
 
@@ -60,8 +61,11 @@ class ARMenus_Settings {
 		return ( $page && 'publish' === $page->post_status ) ? get_permalink( $page ) : '';
 	}
 
+	/** The settings page's hook suffix, for loading its styles. */
+	private static $hook = '';
+
 	public static function admin_menu() {
-		add_submenu_page(
+		self::$hook = (string) add_submenu_page(
 			'edit.php?post_type=' . ARMenus_Menus::CPT,
 			__( 'Restaurant menu settings', 'accessible-restaurant-menus' ),
 			__( 'Settings', 'accessible-restaurant-menus' ),
@@ -69,6 +73,12 @@ class ARMenus_Settings {
 			self::SLUG,
 			array( __CLASS__, 'render_page' )
 		);
+	}
+
+	public static function admin_assets( $hook ) {
+		if ( '' !== self::$hook && self::$hook === $hook ) {
+			wp_enqueue_style( 'armenus-admin', ARMENUS_URL . 'assets/admin.css', array(), ARMENUS_VERSION );
+		}
 	}
 
 	public static function action_links( $links ) {
@@ -136,6 +146,8 @@ class ARMenus_Settings {
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Restaurant menu settings', 'accessible-restaurant-menus' ); ?></h1>
+			<div class="armenus-settings-layout">
+			<div class="armenus-settings-main">
 			<form method="post" action="options.php">
 				<?php settings_fields( 'armenus_settings' ); ?>
 
@@ -208,6 +220,50 @@ class ARMenus_Settings {
 				</table>
 				<?php submit_button(); ?>
 			</form>
+			</div>
+			<?php self::sidebar(); ?>
+			</div>
+		</div>
+		<?php
+	}
+
+	/** The Razorfrog sidebar: who makes the plugin, where to get help, and our other plugins. */
+	private static function sidebar() {
+		$wporg   = 'https://wordpress.org/plugins/';
+		$plugins = array(
+			'cinza-grid'                  => array( 'Cinza Grid', __( 'A minimal grid plugin built with Isotope.', 'accessible-restaurant-menus' ) ),
+			'cinza-slider'                => array( 'Cinza Slider', __( 'A minimal slider plugin built with Flickity.', 'accessible-restaurant-menus' ) ),
+			'easy-content-lists'          => array( 'Easy Content Lists', __( 'Shortcodes for listing your pages, posts, taxonomies and tags.', 'accessible-restaurant-menus' ) ),
+			'woo-product-dropdown-widget' => array( 'Product Dropdown Widget for WooCommerce', __( 'A dropdown of WooCommerce products, by category, sorted by price, reviews or more.', 'accessible-restaurant-menus' ) ),
+			'bulk-convert-post-format'    => array( 'Bulk Convert Post Format', __( 'Converts all posts in a category to a chosen post format.', 'accessible-restaurant-menus' ) ),
+			'spinitron-player'            => array( 'Spinitron Player', __( 'A streaming player for radio stations that use Spinitron.', 'accessible-restaurant-menus' ) ),
+			'link-in-bio-report'          => array( 'Link in Bio Report', __( 'Counts taps on your Instagram links page and emails a weekly report.', 'accessible-restaurant-menus' ) ),
+		);
+		$new_tab = '<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'accessible-restaurant-menus' ) . '</span>';
+		?>
+		<div class="armenus-sidebar">
+			<div class="armenus-box armenus-about">
+				<a href="https://razorfrog.com/" target="_blank" rel="noopener noreferrer" class="armenus-logo">
+					<img src="<?php echo esc_url( ARMENUS_URL . 'assets/razorfrog-icon.png' ); ?>" alt="" width="40" height="40" />
+					<span>Razorfrog</span><?php echo $new_tab; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above. ?>
+				</a>
+				<p><?php esc_html_e( 'Accessible Restaurant Menus is a free plugin by Razorfrog, a web agency in San Francisco.', 'accessible-restaurant-menus' ); ?></p>
+				<p class="armenus-buttons">
+					<a class="button" href="https://wordpress.org/support/plugin/accessible-restaurant-menus/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Get help', 'accessible-restaurant-menus' ); ?><?php echo $new_tab; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above. ?></a>
+					<a class="button" href="https://wordpress.org/support/plugin/accessible-restaurant-menus/reviews/#new-post" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Leave a review', 'accessible-restaurant-menus' ); ?><?php echo $new_tab; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above. ?></a>
+				</p>
+			</div>
+			<div class="armenus-box">
+				<h2><?php esc_html_e( 'More free plugins from Razorfrog', 'accessible-restaurant-menus' ); ?></h2>
+				<ul class="armenus-plugins">
+					<?php foreach ( $plugins as $plugin_slug => $plugin ) : ?>
+						<li>
+							<a href="<?php echo esc_url( $wporg . $plugin_slug . '/' ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $plugin[0] ); ?><?php echo $new_tab; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above. ?></a>
+							<span><?php echo esc_html( $plugin[1] ); ?></span>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			</div>
 		</div>
 		<?php
 	}
