@@ -4,7 +4,7 @@ Tags: restaurant, menu, food menu, accessibility, elementor
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.9.2
+Stable tag: 0.9.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -144,12 +144,13 @@ Turn off the basic styles in Menus › Settings and style the classes in your th
 
 Newest first. Dates are YYYY-MM-DD.
 
-= 0.9.2 =
+= 0.9.3 =
 2026-12-19
 * "Sold out today" on each dish: the menu shows it crossed out and marked "Sold out" until midnight (site time), then it clears itself. Sold-out dishes are left out of Featured dishes.
 * Saving a menu now clears the page cache, so changes show straight away on cached sites. Other caches can hook the new armenus_menu_caches_cleared action.
 * The menu editor can be translated (it used to be English only).
 * Featured dishes: a dish with a short description keeps its price at the right of the card.
+* Accessibility: hidden dishes in the editor are striped instead of faded (faded text failed contrast), the import choices have bigger targets, the editor's own text and links meet 7:1 contrast, and the Print this menu link, the restaurant's links and the printable page's buttons are at least 44px tall.
 
 = 0.8.2 =
 2026-12-19

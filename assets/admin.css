@@ -17,16 +17,17 @@
 #armenus-app .armenus-tags { display: inline-flex; gap: .6rem; flex-wrap: wrap; }
 #armenus-app .armenus-check { display: inline-flex; gap: .2rem; align-items: center; }
 #armenus-app .armenus-check label { font-weight: normal; }
-#armenus-app .armenus-remove { color: #b32d2e; margin-left: auto; }
+#armenus-app .armenus-remove { color: #8a2424; margin-left: auto; }
 #armenus-app .armenus-handle { cursor: grab; font-size: 1.2em; color: #646970; padding: .2rem .3rem; user-select: none; }
-#armenus-app .is-hidden > .armenus-item-main, #armenus-app .armenus-section.is-hidden > :not(.armenus-section-head) { opacity: .5; }
+/* Hidden dishes and sections are striped, not faded: fading the text would drop its contrast below WCAG's 4.5:1. */
+#armenus-app .armenus-section.is-hidden { background: repeating-linear-gradient(-45deg, #f6f7f7, #f6f7f7 8px, #ebedef 8px, #ebedef 16px); }
 #armenus-app .armenus-item.is-hidden { background: repeating-linear-gradient(-45deg, #fff, #fff 8px, #f6f7f7 8px, #f6f7f7 16px); }
 #armenus-app .ui-sortable-placeholder { visibility: visible !important; border: 2px dashed #2271b1; background: #f0f6fc; }
 #armenus-app .armenus-section.is-sub { margin-left: 2.5rem; }
 
 /* 0.2.0: folding sections, jump links, save bar, editor first on phones. */
 #armenus-app .armenus-section-head { flex-wrap: wrap; }
-#armenus-app .armenus-toggle { display: inline-flex; align-items: center; gap: .4rem; align-self: center; color: #2271b1; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; order: 10; flex-basis: 100%; padding: .3rem 0 0 1.8rem; }
+#armenus-app .armenus-toggle { display: inline-flex; align-items: center; gap: .4rem; align-self: center; color: #0a4b78; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; order: 10; flex-basis: 100%; padding: .3rem 0 0 1.8rem; }
 #armenus-app .armenus-toggle:hover .armenus-summary { text-decoration: underline; }
 #armenus-app .armenus-toggle-icon::before { content: "▾"; display: inline-block; transition: transform .15s; }
 #armenus-app .is-closed .armenus-toggle-icon::before { transform: rotate(-90deg); }
@@ -39,8 +40,8 @@
 #armenus-app .armenus-jump-label { font-weight: 600; }
 #armenus-app .armenus-jump-all { margin-left: auto; display: inline-flex; gap: .4rem; }
 #armenus-app .armenus-savebar { position: sticky; bottom: 0; z-index: 20; display: flex; gap: .75rem; align-items: center; justify-content: flex-end; margin: 1rem -12px -12px; padding: .75rem 12px; background: #fff; border-top: 1px solid #c3c4c7; box-shadow: 0 -2px 6px rgba(0,0,0,.06); }
-#armenus-app .armenus-status { margin-right: auto; color: #50575e; }
-#armenus-app .armenus-savebar.is-dirty .armenus-status { color: #996800; font-weight: 600; }
+#armenus-app .armenus-status { margin-right: auto; color: #3c434a; }
+#armenus-app .armenus-savebar.is-dirty .armenus-status { color: #6b4900; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { #armenus-app .armenus-toggle-icon::before { transition: none; } }
 /* Phones and narrow windows: WordPress puts the side boxes (Publish, Menu page) above the editor; put the editor first. */
 @media (max-width: 850px) {
@@ -86,3 +87,10 @@
 #armenus-app .armenus-io-status { font-weight: 600; }
 #armenus-app .armenus-section-head > .armenus-field { flex: 1 1 16rem; }
 #armenus-app .armenus-item.is-soldout .armenus-name { text-decoration: line-through; text-decoration-color: #b32d2e; }
+
+/* 0.9.3, WCAG AAA: the editor's own text and links at 7:1 or more (WordPress's buttons keep the admin color scheme),
+   and the import choices spaced so each radio button has a 24px target. */
+#armenus-app .armenus-date-state, #armenus-editor .inside > .description, #armenus-app .description { color: #3c434a; }
+#armenus-app .button-link:not(.armenus-remove):not(.armenus-toggle), #armenus-app .armenus-photo-remove { color: #0a4b78; }
+#armenus-app .armenus-photo-remove { color: #8a2424; }
+#armenus-app .armenus-io-mode .armenus-check { display: flex; min-height: 32px; }

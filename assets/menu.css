@@ -54,8 +54,11 @@
 .armenus-menu__prices { margin-left: auto; display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 .4em; }
 .armenus-menu__prices .armenus-menu__price { margin-left: 0; }
 .armenus-menu__price-label { font-weight: 400; }
-.armenus-menu__price-sep { color: #767676; }
+.armenus-menu__price-sep { color: #595959; }
 
 /* "Sold out today": the dish stays listed, with the words "Sold out" (text, not color alone). */
 .armenus-menu__item.is-soldout .armenus-menu__name { text-decoration: line-through; }
 .armenus-menu__soldout { flex-basis: 100%; font-size: .9em; font-weight: 700; color: #a00; }
+
+/* WCAG AAA 2.5.5: standalone links are at least 44px tall. */
+.armenus-print-link a, a.armenus-link { display: inline-flex; align-items: center; min-height: 44px; }
