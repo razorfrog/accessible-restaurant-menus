@@ -27,6 +27,10 @@ By [Razorfrog Web Design](https://razorfrog.com/). Not yet on wordpress.org; `re
 - **Search results**: menus printed on a page go out as schema.org `Menu` JSON-LD. With Rank Math's
   local business type set to a Restaurant (or another local business), its schema also takes the hours,
   cuisine, price range, phone, the `/menus/` page, the reservations link and the social links.
+- **Site search**: a front-end search also looks through published menus' visible text and lists the page
+  showing a matching menu (its Menu page, else the Menus page), with "On the menu: …" in its excerpt
+  (`ARMenus_Search::dishes()` / `::line()` for themes with their own excerpt). Filters: `armenus_search_enabled`,
+  `armenus_search_page`.
 
 ## Blocks
 

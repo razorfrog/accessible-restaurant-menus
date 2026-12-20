@@ -4,7 +4,7 @@ Tags: restaurant, menu, food menu, accessibility, elementor
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.9.3
+Stable tag: 0.9.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Accessible Restaurant Menus does one job: it puts a restaurant's menus, hours an
 
 **One screen per menu.** Each menu (Lunch, Dinner, Drinks...) is a single form of sections and dishes: name, description, price, dietary tags and an optional photo. Drag to reorder. Tick "Sold out today" when a dish runs out: the menu says so until midnight, then the mark clears itself. Hide a dish that's off the menu for a while without deleting it. Long menus open folded, with a Jump to list, so staff find the section they need. Every save is kept in Revisions, so a mistake is one click to undo.
 
-**Accessible output.** Sections are real headings and dishes are lists, so screen reader users can move through a menu by section. Prices are announced as prices. Dietary tags show short letters (V, GF) and are read out in full ("Vegetarian", "Gluten free"), and a legend explains them. Links that open a new tab say so.
+**Accessible output.** Sections are real headings and dishes are lists, so screen reader users can move through a menu by section. Prices are announced as prices. Dietary tags show short letters (V, GF) and are read out in full ("Vegetarian", "Gluten free"), and a legend explains them. Links that open a new tab say so. The site's own search finds dishes too, and leads to the page with that menu.
 
 **Photos and featured dishes.** Add a photo to any dish from the Media Library, with a description for screen readers kept right beside it. Tick Featured on the dishes you want to show off and the Featured dishes block lists them as cards, for a home page or a specials section. Menus without photos stay as clean text.
 
@@ -98,6 +98,10 @@ Elementor: yes, five widgets in the "Restaurant menus" group. Divi and other bui
 
 At midnight (site time) on a special's first day and the day after its last, the plugin clears the page cache through the common cache plugins. A cache it doesn't know about, such as a CDN caching whole pages, needs clearing too: hook the `armenus_menu_caches_cleared` action, which runs after every menu save and every midnight change. The dates follow the time zone in Settings › General, so set it to the restaurant's city.
 
+= Can visitors search for a dish? =
+
+Yes. The site's own search looks through every published menu (section titles and notes, dish names and descriptions) and lists the page that shows the menu: the menu's own page, or else the Menus page. Its summary starts with the dishes that matched. Hidden dishes and sections outside their dates are left out. Turn it off with `add_filter( 'armenus_search_enabled', '__return_false' );`.
+
 = How does "Sold out today" work? =
 
 Tick it on a dish when the kitchen runs out. The dish stays on the menu, crossed out and marked "Sold out" in words, and it's left out of Featured dishes. The mark holds today's date (the site's time zone), so at midnight it clears itself and the page cache is cleared with it. Use Hide instead for a dish that's gone for longer.
@@ -143,6 +147,10 @@ Turn off the basic styles in Menus › Settings and style the classes in your th
 == Changelog ==
 
 Newest first. Dates are YYYY-MM-DD.
+
+= 0.9.4 =
+2026-12-20
+* Site search finds dishes: a search for a dish, ingredient or section brings up the page that shows that menu, with the matching dishes named in its summary ("On the menu: …"). Hidden dishes and sections outside their dates aren't searched.
 
 = 0.9.3 =
 2026-12-19
