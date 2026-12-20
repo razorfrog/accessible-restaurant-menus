@@ -84,11 +84,17 @@
 		return (canUpload || item.image) ? box : null;
 	}
 	/* Section dates, as the editor's own clock sees them (the site uses its time zone; close enough for a hint). */
-	function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+	// Today in the site's time zone (Settings › General), not the browser's: that's the day the site uses to show or hide dated sections.
+	var tzOffset = parseInt(app.getAttribute('data-tz-offset'), 10);
+	function today() {
+		if (isNaN(tzOffset)) { return app.getAttribute('data-today') || new Date().toISOString().slice(0, 10); }
+		return new Date(Date.now() + tzOffset * 60000).toISOString().slice(0, 10);
+	}
 	function niceDate(v) { var p = v.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); }
 	function dateText(from, until) {
 		var t = today();
 		if (!from && !until) { return 'Pick a first day, a last day or both.'; }
+		if (from && until && until < from) { return 'The last day is before the first day, so this section will never show. Check the dates.'; }
 		if (from && t < from) { return 'Not showing yet: starts ' + niceDate(from) + '.'; }
 		if (until && t > until) { return 'Not showing: ended ' + niceDate(until) + '.'; }
 		return 'Showing now' + (until ? ', until ' + niceDate(until) : '') + '.';
@@ -345,6 +351,21 @@
 		var a = el('a', { href: URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\r\n') + '\r\n'], { type: 'text/csv' })), download: title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.csv' });
 		document.body.appendChild(a); a.click(); a.remove();
 	}
+	/**
+	 * Spreadsheet files come in several encodings: UTF-8 (with or without a BOM), UTF-16 from Excel's
+	 * "Unicode text", and Windows-1252 from Excel's plain "CSV" on Windows. Use the BOM if there is one,
+	 * else UTF-8 if the bytes are valid UTF-8, else Windows-1252.
+	 */
+	function decode(bytes) {
+		if (bytes[0] === 0xFF && bytes[1] === 0xFE) { return new TextDecoder('utf-16le').decode(bytes.subarray(2)); }
+		if (bytes[0] === 0xFE && bytes[1] === 0xFF) { return new TextDecoder('utf-16be').decode(bytes.subarray(2)); }
+		if (bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) { bytes = bytes.subarray(3); }
+		try {
+			return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+		} catch (e) {
+			return new TextDecoder('windows-1252').decode(bytes);
+		}
+	}
 	function importExport() {
 		var box = el('details', { 'class': 'armenus-io' });
 		var text = el('textarea', { 'class': 'large-text code', rows: '6', placeholder: 'Section\tDish\tDescription\tPrice\tTags' });
@@ -360,8 +381,8 @@
 		file.addEventListener('change', function () {
 			if (!file.files[0]) { return; }
 			var rd = new FileReader();
-			rd.onload = function () { text.value = rd.result; check(); };
-			rd.readAsText(file.files[0]);
+			rd.onload = function () { text.value = decode(new Uint8Array(rd.result)); check(); };
+			rd.readAsArrayBuffer(file.files[0]);
 		});
 		text.addEventListener('input', function () { parsed = null; go.disabled = true; status.textContent = ''; });
 		function check() {

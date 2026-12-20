@@ -130,6 +130,18 @@ class ARMenus_Menus {
 		return '' !== $loc && isset( ARMenus_Details::extra()[ $loc ] ) ? $loc : '';
 	}
 
+	/** Ids used on this page so far, so the same menu twice (or two sections with one title) stay unique. */
+	private static $ids = array();
+
+	private static function unique_id( $id ) {
+		$base = $id;
+		for ( $n = 2; isset( self::$ids[ $id ] ); $n++ ) {
+			$id = $base . '-' . $n;
+		}
+		self::$ids[ $id ] = true;
+		return $id;
+	}
+
 	/** Whether a section shows today: not hidden, and inside its dates (site time zone) if it has any. */
 	public static function section_live( $s ) {
 		if ( ! empty( $s['hidden'] ) ) {
@@ -190,7 +202,7 @@ class ARMenus_Menus {
 			}
 		}
 		?>
-		<div id="armenus-app" data-post="<?php echo esc_attr( $post->ID ); ?>" data-view="<?php echo esc_url( $view ); ?>" data-tags="<?php echo esc_attr( wp_json_encode( $tags ) ); ?>" data-images="<?php echo esc_attr( wp_json_encode( (object) $images ) ); ?>" data-media="<?php echo current_user_can( 'upload_files' ) ? '1' : '0'; ?>"></div>
+		<div id="armenus-app" data-post="<?php echo esc_attr( $post->ID ); ?>" data-view="<?php echo esc_url( $view ); ?>" data-tags="<?php echo esc_attr( wp_json_encode( $tags ) ); ?>" data-images="<?php echo esc_attr( wp_json_encode( (object) $images ) ); ?>" data-media="<?php echo current_user_can( 'upload_files' ) ? '1' : '0'; ?>" data-today="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>" data-tz-offset="<?php echo esc_attr( (string) ( wp_timezone()->getOffset( new DateTime( 'now' ) ) / 60 ) ); ?>"></div>
 		<noscript><p><?php esc_html_e( 'The menu editor needs JavaScript.', 'accessible-restaurant-menus' ); ?></p></noscript>
 		<?php
 	}
@@ -471,7 +483,7 @@ class ARMenus_Menus {
 			// A subsection (e.g. "Bubbles" under "Wine List") gets a heading one level down.
 			$sub   = ! empty( $s['sub'] );
 			$sh    = $sub ? 'h' . min( 6, (int) substr( $hi, 1 ) + 1 ) : $hi;
-			$id    = 'menu-' . $slug . '-' . ( sanitize_title( $s['title'] ) ? sanitize_title( $s['title'] ) : $n );
+			$id    = self::unique_id( 'menu-' . $slug . '-' . ( sanitize_title( $s['title'] ) ? sanitize_title( $s['title'] ) : $n ) );
 			$html .= '<section class="armenus-menu__section' . ( $sub ? ' armenus-menu__section--sub' : '' ) . '" aria-labelledby="' . esc_attr( $id ) . '">';
 			$html .= '<' . $sh . ' class="armenus-menu__section-title" id="' . esc_attr( $id ) . '">' . esc_html( $s['title'] ) . '</' . $sh . '>';
 			$html .= self::paras( $s['note'], 'armenus-menu__section-note' );
