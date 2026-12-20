@@ -39,6 +39,6 @@ h1, h2, h3, h4, h5 { font-weight: 700; line-height: 1.2; break-after: avoid; }
 	.armenus-print__tools { display: none; }
 	main { max-width: none; padding: 0; }
 }
-.armenus-menu__prices { margin-left: auto; display: inline-flex; flex-wrap: wrap; justify-content: flex-end; }
+.armenus-menu__prices { margin-left: auto; display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 .4em; }
 .armenus-menu__prices .armenus-menu__price { margin-left: 0; }
 .armenus-menu__price-label { font-weight: 400; }

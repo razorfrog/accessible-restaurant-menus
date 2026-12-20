@@ -51,7 +51,7 @@
 .armenus-featured .armenus-menu__desc { margin-top: .35em; }
 
 /* Several prices ("Glass $12 / Bottle $48"). */
-.armenus-menu__prices { margin-left: auto; display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 .1em; }
+.armenus-menu__prices { margin-left: auto; display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 .4em; }
 .armenus-menu__prices .armenus-menu__price { margin-left: 0; }
 .armenus-menu__price-label { font-weight: 400; }
 .armenus-menu__price-sep { color: #767676; }

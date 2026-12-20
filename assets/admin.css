@@ -84,3 +84,4 @@
 #armenus-app .armenus-io-mode legend { font-weight: 600; margin-bottom: .2rem; }
 #armenus-app .armenus-io-buttons { display: flex; gap: .5rem; }
 #armenus-app .armenus-io-status { font-weight: 600; }
+#armenus-app .armenus-section-head > .armenus-field { flex: 1 1 16rem; }

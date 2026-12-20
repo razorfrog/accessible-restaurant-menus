@@ -4,7 +4,7 @@ Tags: restaurant, menu, food menu, accessibility, elementor
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.7.0
+Stable tag: 0.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -124,7 +124,7 @@ They stay in the database, so reinstalling brings them back. To delete everythin
 
 Newest first. Dates are YYYY-MM-DD.
 
-= 0.7.0 =
+= 0.7.1 =
 2026-12-19
 * Several prices per dish, with labels (glass and bottle, small and large).
 * Sections can show only between two dates, for specials.
