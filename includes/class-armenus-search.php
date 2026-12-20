@@ -78,20 +78,30 @@ class ARMenus_Search {
 		foreach ( $menus as $menu_id ) {
 			$data   = ARMenus_Menus::data( $menu_id );
 			$texts  = array( $data['intro'], $data['footer'] );
-			$dishes = array();
+			$dishes = array(); // dishes with every word
+			$some   = array(); // dishes with at least one, used when none has them all
 			foreach ( ARMenus_Menus::visible( $data ) as $s ) {
 				$texts[] = $s['title'];
 				$texts[] = $s['note'];
 				foreach ( $s['items'] as $i ) {
 					$texts[] = $i['name'];
 					$texts[] = $i['desc'];
-					if ( '' !== $i['name'] && self::has_any( $i['name'] . ' ' . $i['desc'], $terms ) ) {
+					$dish = $i['name'] . ' ' . $i['desc'];
+					if ( '' === $i['name'] ) {
+						continue;
+					}
+					if ( self::has_all( $dish, $terms ) ) {
 						$dishes[] = $i['name'];
+					} elseif ( self::has_any( $dish, $terms ) ) {
+						$some[] = $i['name'];
 					}
 				}
 			}
 			if ( ! self::has_all( implode( "\n", $texts ), $terms ) ) {
 				continue;
+			}
+			if ( ! $dishes && count( $terms ) > 1 ) {
+				$dishes = $some;
 			}
 			$page = (int) apply_filters( 'armenus_search_page', self::page_for( $menu_id ), $menu_id );
 			if ( ! $page ) {
