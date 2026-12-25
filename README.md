@@ -3,7 +3,7 @@
 A WordPress plugin for restaurant menus that staff can keep up to date, printed as plain, accessible HTML.
 No online ordering, no reservations, no built-in styling: your theme decides how the menu looks.
 
-By [Razorfrog Web Design](https://razorfrog.com/). Not yet on wordpress.org; `readme.txt` is the wordpress.org listing.
+By [Razorfrog Web Design](https://razorfrog.com/). On wordpress.org: [Accessible Restaurant Menus](https://wordpress.org/plugins/accessible-restaurant-menus/) (`readme.txt` is the listing).
 
 ## What it adds
 
