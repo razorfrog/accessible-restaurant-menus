@@ -7,8 +7,9 @@
  * restaurant staff who should only change menus, hours and links: wp-admin shows them Menus and
  * their profile, nothing else (Menus › Settings can turn that off). Give staff that role in Users.
  *
- * The capabilities are written into the roles once per ARMenus_Roles::VERSION (on the first admin
- * page load after an update), because roles are stored in the database.
+ * The capabilities are written into the roles when the plugin is activated, and once per
+ * ARMenus_Roles::VERSION (on the first admin page load after an update), because roles are stored
+ * in the database.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -21,7 +22,8 @@ class ARMenus_Roles {
 	const OPTION  = 'armenus_roles_version';
 
 	public static function init() {
-		add_action( 'admin_init', array( __CLASS__, 'maybe_install' ) );
+		// On init, not admin_init: wp-admin checks who may open a screen before admin_init runs.
+		add_action( 'init', array( __CLASS__, 'maybe_install' ), 1 );
 		add_action( 'admin_menu', array( __CLASS__, 'trim_menu' ), 999 );
 		add_filter( 'login_redirect', array( __CLASS__, 'login_redirect' ), 10, 3 );
 		add_action( 'load-index.php', array( __CLASS__, 'skip_dashboard' ) );
@@ -45,10 +47,15 @@ class ARMenus_Roles {
 	}
 
 	public static function maybe_install() {
-		if ( get_option( self::OPTION ) === self::VERSION ) {
+		if ( ! is_admin() || get_option( self::OPTION ) === self::VERSION ) {
 			return;
 		}
 		self::install();
+		// The person loading this page read their capabilities before the roles changed.
+		$user = wp_get_current_user();
+		if ( $user && $user->exists() ) {
+			$user->get_role_caps();
+		}
 	}
 
 	public static function install() {

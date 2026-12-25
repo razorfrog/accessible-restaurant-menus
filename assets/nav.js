@@ -1,6 +1,6 @@
 /*
  * Accessible Restaurant Menus: the sidebar style of [armenus_menu_links]. Jumps to a section land below the
- * sticky header and dropdown, the dropdown closes after a pick or a tap outside it, and the sidebar marks the
+ * sticky header and dropdown, the dropdown closes after a pick, a tap outside it, Escape or tabbing out of it, and the sidebar marks the
  * section being read. Runs in the capture phase, before themes' own smooth-scroll handlers.
  */
 (function () {
@@ -50,6 +50,20 @@
 			mark(); // defined below when the sidebar lists sections
 		}
 	}, true);
+	// The open dropdown covers the menu: Escape closes it (focus goes back to its button), and so does tabbing out of it.
+	if (drop) {
+		drop.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape' && drop.open) {
+				drop.open = false;
+				drop.querySelector('summary').focus();
+			}
+		});
+		drop.addEventListener('focusout', function (e) {
+			if (drop.open && e.relatedTarget && !drop.contains(e.relatedTarget)) {
+				drop.open = false;
+			}
+		});
+	}
 	['wheel', 'touchmove', 'keydown'].forEach(function (ev) {
 		window.addEventListener(ev, function (e) {
 			if (ev !== 'keydown' || /^(Arrow|Page|Home|End| )/.test(e.key)) {

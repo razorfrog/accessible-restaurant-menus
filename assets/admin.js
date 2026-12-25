@@ -109,6 +109,40 @@
 		return (!f || t >= f) && (!u || t <= u);
 	}
 	function handle(label) { return el('span', { 'class': 'armenus-handle', title: label, 'aria-hidden': 'true', text: '☰' }); }
+	/* Reordering without dragging: Move up and Move down buttons for a dish or a section. after() runs once it moved. */
+	function moveButtons(node, after) {
+		var pair;
+		function button(text, up) {
+			var b = el('button', { type: 'button', 'class': 'button-link armenus-move', text: text });
+			b.addEventListener('click', function () {
+				var other = up ? node.previousElementSibling : node.nextElementSibling;
+				if (!other) {
+					speak(up ? __('Already first.', 'accessible-restaurant-menus') : __('Already last.', 'accessible-restaurant-menus'));
+					return;
+				}
+				node.parentNode.insertBefore(node, up ? other : other.nextSibling);
+				markDirty();
+				after();
+				b.focus();
+				/* translators: 1: new position, 2: how many there are */
+				speak(sprintf(__('Moved to position %1$d of %2$d.', 'accessible-restaurant-menus'), Array.prototype.indexOf.call(node.parentNode.children, node) + 1, node.parentNode.children.length));
+			});
+			return b;
+		}
+		pair = [button(__('Move up', 'accessible-restaurant-menus'), true), button(__('Move down', 'accessible-restaurant-menus'), false)];
+		pair.node = function (n) { node = n; };
+		return pair;
+	}
+	function speak(text) { if (wp.a11y && wp.a11y.speak) { wp.a11y.speak(text); } }
+	/* Screen readers hear which dish or section a button is for: "Remove dish: Burrata". Set when focus enters. */
+	function nameButtons(node, nameInput, buttons) {
+		node.addEventListener('focusin', function () {
+			var name = nameInput.value.replace(/^\s+|\s+$/g, '');
+			buttons.forEach(function (b) {
+				if (b && name) { b.setAttribute('aria-label', b.textContent + ': ' + name); } else if (b) { b.removeAttribute('aria-label'); }
+			});
+		});
+	}
 
 	function itemRow(item) {
 		item = item || { name: '', desc: '', price: '', tags: [], hidden: false, image: 0, alt: '', featured: false, soldout: '' };
@@ -149,6 +183,7 @@
 		more.forEach(function (m) { priceRow(m); });
 		addPrice.addEventListener('click', function () { priceRow({}, false); syncPrices(); markDirty(); (firstLabel.querySelector('input').value ? morePrices.lastChild.querySelector('input') : firstLabel.querySelector('input')).focus(); });
 		syncPrices();
+		var moves = moveButtons(null, function () { summarizeAll(); });
 		var row = el('li', { 'class': 'armenus-item' + (item.hidden ? ' is-hidden' : '') + (soldToday ? ' is-soldout' : ''), 'data-soldout': soldToday ? item.soldout : '' }, [
 			handle(__('Drag to reorder', 'accessible-restaurant-menus')),
 			el('div', { 'class': 'armenus-item-main' }, [
@@ -161,9 +196,11 @@
 				addPrice,
 				field(__('Description', 'accessible-restaurant-menus'), el('textarea', { 'class': 'armenus-desc', rows: '2', value: item.desc || '' })),
 				photoBox(item),
-				el('div', { 'class': 'armenus-row armenus-row--meta' }, [tagBoxes, check(__('Featured', 'accessible-restaurant-menus'), item.featured, 'armenus-featured'), check(__('Sold out today', 'accessible-restaurant-menus'), soldToday, 'armenus-soldout'), check(__('Hide', 'accessible-restaurant-menus'), item.hidden, 'armenus-hide'), remove])
+				el('div', { 'class': 'armenus-row armenus-row--meta' }, [tagBoxes, check(__('Featured', 'accessible-restaurant-menus'), item.featured, 'armenus-featured'), check(__('Sold out today', 'accessible-restaurant-menus'), soldToday, 'armenus-soldout'), check(__('Hide', 'accessible-restaurant-menus'), item.hidden, 'armenus-hide'), moves[0], moves[1], remove])
 			])
 		]);
+		moves.node(row);
+		nameButtons(row, row.querySelector('.armenus-name'), [moves[0], moves[1], remove, row.querySelector('.armenus-photo .button'), row.querySelector('.armenus-photo-remove')]);
 		row.querySelector('.armenus-hide').addEventListener('change', function () { row.classList.toggle('is-hidden', this.checked); });
 		row.querySelector('.armenus-soldout').addEventListener('change', function () { row.classList.toggle('is-soldout', this.checked); row.setAttribute('data-soldout', this.checked ? today() : ''); });
 		return row;
@@ -197,6 +234,7 @@
 			list,
 			add
 		]);
+		var secMoves = moveButtons(null, function () { buildJump(); saveOpen(); });
 		var card = el('li', { 'class': 'armenus-section' + (section.hidden ? ' is-hidden' : '') + (section.sub ? ' is-sub' : '') }, [
 			el('div', { 'class': 'armenus-section-head' }, [
 				handle(__('Drag to reorder', 'accessible-restaurant-menus')),
@@ -205,11 +243,14 @@
 				check(__('Subsection of the one above', 'accessible-restaurant-menus'), section.sub, 'armenus-sub'),
 				check(__('Hide section', 'accessible-restaurant-menus'), section.hidden, 'armenus-hide-section'),
 				check(__('Only between dates (specials)', 'accessible-restaurant-menus'), dated, 'armenus-dated'),
+				secMoves[0], secMoves[1],
 				remove,
 				dates
 			]),
 			body
 		]);
+		secMoves.node(card);
+		nameButtons(card.querySelector('.armenus-section-head'), card.querySelector('.armenus-title'), [secMoves[0], secMoves[1], remove]);
 		toggle.addEventListener('click', function () { setOpen(card, card.classList.contains('is-closed')); saveOpen(); });
 		card.querySelector('.armenus-title').addEventListener('input', function () { summarize(card); buildJump(); });
 		card.querySelector('.armenus-sub').addEventListener('change', function () { card.classList.toggle('is-sub', this.checked); });
