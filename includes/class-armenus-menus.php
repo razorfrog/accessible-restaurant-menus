@@ -193,7 +193,7 @@ class ARMenus_Menus {
 			$tags[] = array( 'key' => $key, 'short' => $t[0], 'name' => $t[1] );
 		}
 		?>
-		<p class="description"><?php esc_html_e( 'Long menus start with their sections closed: click Open under a section (or use Jump to) to see its items. Drag the ☰ handles to reorder. "Hide" keeps a dish or section here but takes it off the website (for something seasonal or off the menu for a while); "Sold out today" shows the dish as sold out until midnight, then clears itself. Save with the Update button at the bottom of the screen; Revisions lists earlier versions you can go back to.', 'accessible-restaurant-menus' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Long menus start with their sections closed: click Open under a section (or use Jump to) to see its items. Drag the ☰ handles to reorder, or use Move up and Move down. "Hide" keeps a dish or section here but takes it off the website (for something seasonal or off the menu for a while); "Sold out today" shows the dish as sold out until midnight, then clears itself. Save with the Update button at the bottom of the screen; Revisions lists earlier versions you can go back to.', 'accessible-restaurant-menus' ); ?></p>
 		<textarea id="armenus-data" name="armenus_data" hidden><?php echo esc_textarea( wp_json_encode( self::data( $post->ID ) ) ); ?></textarea>
 		<?php
 		$page = (int) get_post_meta( $post->ID, self::PAGE, true );
@@ -454,7 +454,7 @@ class ARMenus_Menus {
 			wp_enqueue_media();
 		}
 		wp_enqueue_style( 'armenus-admin', ARMENUS_URL . 'assets/admin.css', array(), ARMENUS_VERSION );
-		wp_enqueue_script( 'armenus-admin', ARMENUS_URL . 'assets/admin.js', array( 'jquery-ui-sortable', 'wp-i18n' ), ARMENUS_VERSION, true );
+		wp_enqueue_script( 'armenus-admin', ARMENUS_URL . 'assets/admin.js', array( 'jquery-ui-sortable', 'wp-i18n', 'wp-a11y' ), ARMENUS_VERSION, true );
 		wp_set_script_translations( 'armenus-admin', 'accessible-restaurant-menus' );
 	}
 

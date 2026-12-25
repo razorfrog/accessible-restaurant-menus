@@ -4,7 +4,7 @@ Tags: restaurant, menu, food menu, accessibility, elementor
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.9.5
+Stable tag: 0.9.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Restaurant menus your staff can keep up to date, printed as plain, accessible HT
 
 Accessible Restaurant Menus does one job: it puts a restaurant's menus, hours and links on its website in a way every guest can read, and keeps them easy for staff to change. No online ordering, no reservations, no upsell.
 
-**One screen per menu.** Each menu (Lunch, Dinner, Drinks...) is a single form of sections and dishes: name, description, price, dietary tags and an optional photo. Drag to reorder. Tick "Sold out today" when a dish runs out: the menu says so until midnight, then the mark clears itself. Hide a dish that's off the menu for a while without deleting it. Long menus open folded, with a Jump to list, so staff find the section they need. Every save is kept in Revisions, so a mistake is one click to undo.
+**One screen per menu.** Each menu (Lunch, Dinner, Drinks...) is a single form of sections and dishes: name, description, price, dietary tags and an optional photo. Drag to reorder, or use the Move up and Move down buttons. Tick "Sold out today" when a dish runs out: the menu says so until midnight, then the mark clears itself. Hide a dish that's off the menu for a while without deleting it. Long menus open folded, with a Jump to list, so staff find the section they need. Every save is kept in Revisions, so a mistake is one click to undo.
 
 **Accessible output.** Sections are real headings and dishes are lists, so screen reader users can move through a menu by section. Prices are announced as prices. Dietary tags show short letters (V, GF) and are read out in full ("Vegetarian", "Gluten free"), and a legend explains them. Links that open a new tab say so. The site's own search finds dishes too, and leads to the page with that menu.
 
@@ -147,6 +147,15 @@ Turn off the basic styles in Menus › Settings and style the classes in your th
 == Changelog ==
 
 Newest first. Dates are YYYY-MM-DD.
+
+= 0.9.6 =
+2026-12-25
+* Menu editor: Move up and Move down buttons on every dish and section, so reordering no longer needs dragging (keyboard and screen reader users, WCAG 2.5.7). The new position is announced.
+* Menu editor: the Remove, Move and photo buttons tell screen readers which dish or section they are for ("Remove dish: Burrata").
+* Phone dropdown of the sidebar menu links: Escape closes it and returns to its button, and it closes when you tab out of it.
+* Phone dropdown: its text is dark by default to go with its default white background, so it stays readable on themes with light text. New custom property --armenus-nav-text; set it with --armenus-nav-bg and --armenus-nav-field.
+* Basic styles: "Sold out" and the slash between prices take their color from the theme's text color, so they keep their contrast on dark themes.
+* Fix: an administrator who opened Menus as the very first admin page after the plugin was activated by a script or WP-CLI got "Sorry, you are not allowed to access this page" once. The capabilities are now added on activation.
 
 = 0.9.5 =
 2026-12-20

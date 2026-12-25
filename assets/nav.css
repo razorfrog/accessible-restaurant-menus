@@ -4,6 +4,8 @@
  *   --armenus-nav-top     height of a sticky site header, so the nav stays below it (default 0)
  *   --armenus-nav-bg      page background, behind the phone dropdown while it sticks (default #fff)
  *   --armenus-nav-field   dropdown button and list background (default #fff)
+ *   --armenus-nav-text    dropdown button and list text (default #1a1a1a, so it reads on the default white
+ *                         whatever the theme's text color; set it with the two backgrounds)
  *   --armenus-accent      the dropdown's border (default currentColor)
  *   --armenus-bar         the bar beside the current menu and section, and beside the sections (default the accent)
  *   --armenus-accent-text the current menu and section (default inherit; check its contrast)
@@ -21,7 +23,7 @@ p:has(> br:only-child):has(+ .armenus-layout) { display: none; }
 .armenus-nav__sections a.is-current { color: var(--armenus-accent-text, inherit); font-weight: 700; }
 
 /* Phones: a dropdown that stays at the top of the screen. */
-.armenus-switch { position: sticky; top: var(--armenus-nav-top, 0px); z-index: 50; margin: 0 0 1.25rem; padding: .75rem 0; background: var(--armenus-nav-bg, #fff); }
+.armenus-switch { position: sticky; top: var(--armenus-nav-top, 0px); z-index: 50; margin: 0 0 1.25rem; padding: .75rem 0; background: var(--armenus-nav-bg, #fff); color: var(--armenus-nav-text, #1a1a1a); }
 .armenus-switch__toggle { display: flex; align-items: center; gap: .4em; min-height: 44px; padding: .6rem 1rem; border: 2px solid var(--armenus-accent, currentColor); border-radius: 6px; background: var(--armenus-nav-field, #fff); font-weight: 700; list-style: none; cursor: pointer; }
 .armenus-switch__toggle::-webkit-details-marker { display: none; }
 .armenus-switch__toggle::after { content: ""; flex: none; width: .55em; height: .55em; margin: -.25em .15em 0 auto; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
