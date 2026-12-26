@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Accessible Restaurant Menus
- * Plugin URI:        https://github.com/razorfrog/accessible-restaurant-menus
+ * Plugin URI:        https://razorfrog.com/accessible-restaurant-menus/
  * Description:       Restaurant menus staff can edit on one screen (sections, dishes, prices, dietary tags), printed as plain, accessible HTML with schema.org Menu data, plus one place for the restaurant's hours, address and links. Your theme styles them.
  * Version:           0.9.6
  * Requires at least: 6.5
